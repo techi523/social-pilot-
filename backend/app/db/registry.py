@@ -2,6 +2,8 @@
 Base.metadata (required before Alembic autograding or create_all)."""
 
 from app.core.audit import AuditLog
+from app.media.models import MediaAsset
+from app.page_factory.models import PageCreationRequest
 from app.social_accounts.models import (
     OAuthToken,
     SocialAccount,
@@ -20,9 +22,11 @@ __all__ = [
     "AuditLog",
     "EmailToken",
     "Invitation",
+    "MediaAsset",
     "Membership",
     "OAuthToken",
     "Organization",
+    "PageCreationRequest",
     "SocialAccount",
     "SocialPage",
     "User",
