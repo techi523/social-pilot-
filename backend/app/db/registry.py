@@ -2,6 +2,12 @@
 Base.metadata (required before Alembic autograding or create_all)."""
 
 from app.core.audit import AuditLog
+from app.social_accounts.models import (
+    OAuthToken,
+    SocialAccount,
+    SocialPage,
+    WebhookEvent,
+)
 from app.organizations.models import (
     EmailToken,
     Invitation,
@@ -15,8 +21,12 @@ __all__ = [
     "EmailToken",
     "Invitation",
     "Membership",
+    "OAuthToken",
     "Organization",
+    "SocialAccount",
+    "SocialPage",
     "User",
+    "WebhookEvent",
 ]
 
 base_metadata_registry = True
