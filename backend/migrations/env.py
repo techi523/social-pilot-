@@ -9,6 +9,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.core.config import settings
+from app.db import registry  # noqa: F401 - registers all models on import
 from app.db.base import Base
 
 config = context.config

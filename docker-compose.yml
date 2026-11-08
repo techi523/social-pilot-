@@ -33,7 +33,7 @@ services:
     build: ./backend
     restart: unless-stopped
     env_file: .env
-    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/srv/app/app"]
     depends_on:
       postgres:
         condition: service_healthy
@@ -44,10 +44,12 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
+      start_period: 30s
     ports:
       - "${API_PORT:-8000}:8000"
     networks: [internal]
     volumes:
+      - ./backend:/srv/app
       - local_media:/srv/app/data/media
 
   worker:
@@ -62,6 +64,7 @@ services:
         condition: service_healthy
     networks: [internal]
     volumes:
+      - ./backend:/srv/app
       - local_media:/srv/app/data/media
 
   scheduler:

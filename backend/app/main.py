@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.v1 import api_router
 from app.api.v1.health import router as health_router
 from app.core.config import settings
 from app.core.logging import configure_logging
@@ -73,6 +74,7 @@ def create_app() -> FastAPI:
     app.add_middleware(GZipMiddleware, minimum_size=1024)
 
     app.include_router(health_router)
+    app.include_router(api_router, prefix=settings.API_PREFIX)
 
     @app.exception_handler(RequestValidationError)
     async def validation_handler(request, exc: RequestValidationError):
