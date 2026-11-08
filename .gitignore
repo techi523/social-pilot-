@@ -1,0 +1,46 @@
+# --- secrets / env ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+infra/secrets/
+
+# --- python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+dist/
+build/
+
+# --- node / next.js ---
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.eslintcache
+
+# --- databases / runtime ---
+*.sqlite3
+*.db
+logs/
+*.log
+backups/
+snapshots/
+
+# --- editor / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- docker local data ---
+.docker-data/
