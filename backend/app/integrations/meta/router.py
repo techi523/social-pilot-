@@ -246,4 +246,13 @@ async def receive_webhook(request: Request, db: AsyncSession = Depends(get_db)):
         # Race with a concurrent delivery of the same events: keep 0
         await db.rollback()
         stored = 0
+    if stored:
+        from app.worker import celery_app
+
+        celery_app.send_task("community.process_webhook_events")
     return {"received": len(deliveries), "stored": stored, "status": "accepted"}
+
+
+@webhook_router.get("/ping")
+async def webhook_ping():
+    return {"status": "ok"}

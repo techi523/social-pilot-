@@ -1,6 +1,7 @@
 """Model registry — importing this module registers all tables with
 Base.metadata (required before Alembic autograding or create_all)."""
 
+from app.community.models import InboxConversation, InboxFAQBinding, InboxMessage
 from app.content.models import AIUsage, GeneratedContent
 from app.core.audit import AuditLog
 from app.media.models import MediaAsset
@@ -27,6 +28,9 @@ __all__ = [
     "Campaign",
     "EmailToken",
     "GeneratedContent",
+    "InboxConversation",
+    "InboxFAQBinding",
+    "InboxMessage",
     "Invitation",
     "MediaAsset",
     "Membership",

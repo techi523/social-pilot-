@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.auth.router import router as auth_router
+from app.community.router import router as community_router
 from app.content.router import router as content_router
 from app.integrations.meta.router import router as meta_router, webhook_router
 from app.media.router import router as media_router
@@ -23,5 +24,6 @@ router.include_router(campaigns_router)
 router.include_router(approval_router)
 router.include_router(workflow_router)
 router.include_router(publishing_router)
+router.include_router(community_router)
 
 api_router = router
