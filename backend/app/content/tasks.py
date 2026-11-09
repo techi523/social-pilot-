@@ -39,6 +39,11 @@ async def _promote_due() -> dict:
                     .where(wf.ScheduleSlot.id.in_(due))
                     .values(status=wf.ScheduleStatus.QUEUED)
                 )
+        if due:
+            from app.worker import celery_app
+
+            for slot_id in due:
+                celery_app.send_task("publishing.publish_slot", args=[str(slot_id)])
         return {"queued": len(due), "checked_at": now.isoformat()}
     finally:
         await engine.dispose()
