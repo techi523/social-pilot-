@@ -51,6 +51,7 @@ def _serialize(c: GeneratedContent) -> dict:
         "id": str(c.id),
         "organization_id": str(c.organization_id),
         "page_id": str(c.page_id) if c.page_id else None,
+        "campaign_id": str(c.campaign_id) if c.campaign_id else None,
         "kind": c.kind.value,
         "status": c.status.value,
         "title": c.title,

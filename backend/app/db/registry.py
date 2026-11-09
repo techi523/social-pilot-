@@ -4,6 +4,7 @@ Base.metadata (required before Alembic autograding or create_all)."""
 from app.content.models import AIUsage, GeneratedContent
 from app.core.audit import AuditLog
 from app.media.models import MediaAsset
+from app.workflows.models import ApprovalHistory, Campaign, ScheduleSlot
 from app.page_factory.models import PageCreationRequest
 from app.social_accounts.models import (
     OAuthToken,
@@ -21,7 +22,9 @@ from app.users.models import User
 
 __all__ = [
     "AIUsage",
+    "ApprovalHistory",
     "AuditLog",
+    "Campaign",
     "EmailToken",
     "GeneratedContent",
     "Invitation",
@@ -30,6 +33,7 @@ __all__ = [
     "OAuthToken",
     "Organization",
     "PageCreationRequest",
+    "ScheduleSlot",
     "SocialAccount",
     "SocialPage",
     "User",

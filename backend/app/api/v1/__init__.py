@@ -7,6 +7,7 @@ from app.media.router import router as media_router
 from app.organizations.router import router as organizations_router
 from app.page_factory.router import router as page_factory_router
 from app.social_accounts.router import router as pages_router
+from app.workflows.router import approval_router, camps as campaigns_router, router as workflow_router
 
 router = APIRouter()
 router.include_router(auth_router)
@@ -17,5 +18,8 @@ router.include_router(webhook_router)
 router.include_router(page_factory_router)
 router.include_router(content_router)
 router.include_router(media_router)
+router.include_router(campaigns_router)
+router.include_router(approval_router)
+router.include_router(workflow_router)
 
 api_router = router

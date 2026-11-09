@@ -5,4 +5,8 @@ BEAT_SCHEDULE = {
         "task": "maintenance.heartbeat",
         "schedule": 60.0,
     },
+    "publish-schedule-tick": {
+        "task": "content.schedule_tick",
+        "schedule": 30.0,
+    },
 }
