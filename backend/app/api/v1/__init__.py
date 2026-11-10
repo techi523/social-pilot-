@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.analytics.router import router as analytics_router
 from app.auth.router import router as auth_router
 from app.community.router import router as community_router
 from app.content.router import router as content_router
@@ -25,5 +26,6 @@ router.include_router(approval_router)
 router.include_router(workflow_router)
 router.include_router(publishing_router)
 router.include_router(community_router)
+router.include_router(analytics_router)
 
 api_router = router
