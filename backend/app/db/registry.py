@@ -14,6 +14,7 @@ from app.social_accounts.models import (
     SocialPage,
     WebhookEvent,
 )
+from app.telegram.models import TelegramBinding, TelegramLinkCode
 from app.organizations.models import (
     EmailToken,
     Invitation,
@@ -43,6 +44,8 @@ __all__ = [
     "ScheduleSlot",
     "SocialAccount",
     "SocialPage",
+    "TelegramBinding",
+    "TelegramLinkCode",
     "User",
     "WebhookEvent",
 ]
