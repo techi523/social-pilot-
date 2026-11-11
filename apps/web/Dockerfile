@@ -14,6 +14,10 @@ RUN npm run build
 FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
+# standalone server.js binds to $HOSTNAME; inside Docker HOSTNAME is the
+# container id, which must not happen — force all-interfaces binding.
+ENV HOSTNAME=0.0.0.0
+ENV PORT=3000
 RUN addgroup -g 1001 nodejs && adduser -u 1001 -G nodejs -s /bin/sh -D nextjs
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
