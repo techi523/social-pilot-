@@ -97,7 +97,9 @@ docker compose exec -T api pytest tests/ -q   # optional; NOT on prod volume
 
 ## 7. Known gaps / follow-ups
 
-- `apps/web` (Next.js) never built in dev sessions (network slowness); build before launch.
+- Web UI is built and serves all core modules (auth, dashboard, pages, studio,
+  approvals, publishing, inbox, analytics). Email verification links point at
+  `FRONTEND_URL` (`/verify-email`, `/reset-password` pages included).
 - BUNDLES insight metrics (`app/analytics/service.py`) need a live-token verification pass
   against the pinned `META_GRAPH_API_VERSION`; deprecated metrics were deliberately avoided
   (no `page_fans`, no `impressions`).
