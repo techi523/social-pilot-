@@ -47,7 +47,10 @@ async def register(
 
 
 @router.post("/verify-email")
-async def verify_email(body: VerifyEmailRequest, db: AsyncSession = Depends(get_db)) -> dict:
+async def verify_email(
+    body: VerifyEmailRequest, request: Request, db: AsyncSession = Depends(get_db)
+) -> dict:
+    await enforce_rate_limit(request, bucket="verify-email", limit=10, window_seconds=300)
     await service.verify_email_token(db, body.token)
     return {"verified": True}
 
@@ -79,7 +82,10 @@ async def forgot_password(
 
 
 @router.post("/reset-password")
-async def reset_password(body: ResetPasswordRequest, db: AsyncSession = Depends(get_db)) -> dict:
+async def reset_password(
+    body: ResetPasswordRequest, request: Request, db: AsyncSession = Depends(get_db)
+) -> dict:
+    await enforce_rate_limit(request, bucket="reset-password", limit=10, window_seconds=300)
     await service.reset_password(db, body.token, body.new_password)
     return {"reset": True}
 

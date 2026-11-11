@@ -19,6 +19,7 @@ from app.api.v1 import api_router
 from app.api.v1.health import router as health_router
 from app.core.config import settings
 from app.core.logging import configure_logging
+from app.core.security_headers import SecurityHeadersMiddleware
 
 logger = logging.getLogger("socialpilot")
 
@@ -71,6 +72,7 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type", "X-Request-Id"],
         max_age=600,
     )
+    app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(GZipMiddleware, minimum_size=1024)
 
     app.include_router(health_router)
