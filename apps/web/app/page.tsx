@@ -1,65 +1,65 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
-type Health = { status: string; version: string };
-type Ready = { status: string; components: Record<string, string>; integrations: Record<string, string> };
+import { isLoggedIn } from "../lib/api";
 
 export default function Home() {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [ready, setReady] = useState<Ready | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const [h, r] = await Promise.all([
-          fetch(`${API_URL}/health`).then((res) => res.json()),
-          fetch(`${API_URL}/ready`).then((res) => res.json()),
-        ]);
-        setHealth(h);
-        setReady(r);
-      } catch {
-        setError("API unreachable — is the backend running on " + API_URL + "?");
-      }
-    })();
-  }, []);
-
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
-      <h1 className="text-3xl font-bold tracking-tight">SocialPilot AI</h1>
-      <p className="mt-2 text-slate-600">Create. Publish. Engage. Grow.</p>
-
-      <section className="mt-10 rounded-lg border border-slate-200 p-6">
-        <h2 className="font-semibold">System status</h2>
-        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-        {!health && !error && <p className="mt-2 text-sm text-slate-500">Loading…</p>}
-        {health && (
-          <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
-            <dt className="text-slate-500">API</dt>
-            <dd data-testid="api-status">{health.status} ({health.version})</dd>
-            {ready && (
-              <>
-                <dt className="text-slate-500">Overall</dt>
-                <dd data-testid="system-status">{ready.status}</dd>
-                {Object.entries(ready.components).map(([k, v]) => (
-                  <div key={k} className="contents">
-                    <dt className="text-slate-500">{k}</dt>
-                    <dd>{v}</dd>
-                  </div>
-                ))}
-              </>
-            )}
-          </dl>
-        )}
-      </section>
-
-      <p className="mt-8 text-xs text-slate-400">
-        Dashboard modules (Pages, Content Studio, Inbox, Analytics…) are being
-        built milestone by milestone.
+    <main className="mx-auto max-w-3xl px-6 py-20">
+      <h1 className="text-4xl font-bold tracking-tight text-slate-900">SocialPilot AI</h1>
+      <p className="mt-3 text-lg text-slate-600">
+        AI-powered Facebook Pages management: create, approve, publish, engage, grow.
       </p>
+      <div className="mt-8 flex gap-3">
+        {isLoggedIn() ? (
+          <>
+            <a
+              href="/app"
+              className="rounded-md bg-slate-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-800"
+            >
+              Open dashboard
+            </a>
+            <a
+              href="/login"
+              className="rounded-md border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Switch account
+            </a>
+          </>
+        ) : (
+          <>
+            <a
+              href="/login"
+              className="rounded-md bg-slate-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-800"
+            >
+              Log in
+            </a>
+            <a
+              href="/register"
+              className="rounded-md border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Create account
+            </a>
+          </>
+        )}
+      </div>
+      <ul className="mt-10 grid grid-cols-2 gap-4 text-sm text-slate-600">
+        <li className="rounded-lg border border-slate-200 p-4">
+          <b className="text-slate-900">Content Studio</b> — generate post copy and hashtags with AI,
+          reviewed by deterministic QC.
+        </li>
+        <li className="rounded-lg border border-slate-200 p-4">
+          <b className="text-slate-900">Human approvals</b> — every reply and post is gated by a
+          human decision. No silent publishing.
+        </li>
+        <li className="rounded-lg border border-slate-200 p-4">
+          <b className="text-slate-900">Scheduling & publishing</b> — timezone-aware schedule slots,
+          idempotent publishing workers.
+        </li>
+        <li className="rounded-lg border border-slate-200 p-4">
+          <b className="text-slate-900">Inbox & analytics</b> — community triage with suggested
+          replies, evidence-based growth recommendations.
+        </li>
+      </ul>
     </main>
   );
 }
