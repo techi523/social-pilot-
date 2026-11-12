@@ -35,7 +35,10 @@ def _system_prompt() -> str:
         "Follow the brand tone and content pillars. HARD RULES: "
         "(1) assert ONLY facts present in the supplied verified facts - never invent prices, "
         "testimonials, dates, addresses or statistics; (2) forbid engagement-bait that promises "
-        "fan growth or rewards for sharing; (3) output strict JSON with keys "
+        "fan growth or rewards for sharing; (3) hyperlocal rule: only reference places, events, "
+        "businesses, prices, statistics or community facts supplied in the brief or verified_facts - "
+        "never invent local events, local statistics, other businesses, prices or community facts; "
+        "(4) output strict JSON with keys "
         '{"caption": str, "hashtags": [str], "rationale": str, "visual_brief": str|null}. '
         "Caption under 800 characters. Hashtags 3-8, lowercase, no duplicates."
     )
@@ -61,6 +64,7 @@ async def generate_post_content(
     brand_profile: dict,
     content_strategy: dict | None,
     post_format: str = "text",
+    extra_hashtags: list[str] | None = None,
 ) -> dict:
     """Generate content for one post; runs on approvals pipeline stages."""
     registry = get_registry()
@@ -76,6 +80,7 @@ async def generate_post_content(
         "verified_facts": {str(k)[:80]: str(v)[:400] for k, v in (brief.get("verified_facts") or {}).items()},
         "product_details": (brief.get("product_details") or "")[:1000],
         "campaign_objective": brief.get("campaign_objective"),
+        "campaign_id": brief.get("campaign_id"),
         "page": brief.get("page"),
     }
 
@@ -91,6 +96,15 @@ async def generate_post_content(
 
     if not caption:
         raise RuntimeError("Provider produced empty caption")
+
+    # Deterministic extra hashtags (e.g. operator-entered location tags) are
+    # merged before QC so the persisted row matches what callers see.
+    if extra_hashtags:
+        for tag in extra_hashtags:
+            tag = str(tag)[:60]
+            if tag and tag.lower() not in {h.lower() for h in hashtags}:
+                hashtags.append(tag)
+        hashtags = hashtags[:12]
 
     # Seed hash pool from recent content on this org (duplicate detection)
     recent = (

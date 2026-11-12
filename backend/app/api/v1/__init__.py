@@ -30,5 +30,9 @@ router.include_router(community_router)
 router.include_router(analytics_router)
 router.include_router(telegram_router)
 router.include_router(telegram_webhooks)
+from app.hyperlocal.router import router as hyperlocal_router
+from app.ads.router import router as ads_router
+router.include_router(hyperlocal_router)
+router.include_router(ads_router)
 
 api_router = router

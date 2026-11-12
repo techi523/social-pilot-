@@ -33,9 +33,23 @@ owner provides real keys).
   - Webhook verify: `META_VERIFY_TOKEN` (set the same value in the Meta App dashboard).
 - AI content: `AI_PROVIDER` (openai-compatible base), `AI_API_KEY`, `AI_MODEL`.
 - AI images: `IMAGE_PROVIDER`, `IMAGE_API_KEY`, `IMAGE_MODEL`.
+- Meta Ads (M12 hyperlocal module): all of the above plus
+  `META_ADS_ACCESS_TOKEN` — a Marketing API access token from a user who authorized
+  `ads_management` + `ads_read` (token owner must have ad account access). Without it the
+  `/api/v1/ads/*` endpoints return 503 with an explanation; organic publishing and the rest of
+  the hyperlocal module (locations, areas, campaigns, leads, recommendations) keep working.
 - Telegram bot: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (same value set as the
   webhook `secret_token` in BotFather/setWebhook), optional `TELEGRAM_ALLOWED_USER_IDS` CSV
   (empty = allow all; strongly recommended to restrict linking in production).
+
+### Hyperlocal module (M12) safety model
+- Ad launch requires: campaign `approved`, `budget_confirmed=true`, an approval record, a
+  configured spending limit that covers the budget, and the launching user holding
+  `billing_manage` permission. Ads are created PAUSED on Meta and activated explicitly.
+- AI hyperlocal content may only use places from user-entered location profiles/areas; the
+  system prompt forbids inventing local events, statistics, businesses, prices or community facts.
+- Geographic analytics rows are labelled `verified` (Meta Insights), `aggregated` or
+  `user_entered`; nothing is fabricated. Organic reach never geographically excludes anyone.
 
 ## 3. Security posture (M11)
 

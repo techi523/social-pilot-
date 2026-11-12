@@ -92,14 +92,45 @@ export function AppShell({
   user: MeResponse | null;
   children: React.ReactNode;
 }) {
-  const nav = [
-    ["Dashboard", "/workspace", "dashboard"],
-    ["Pages", "/workspace/pages", "pages"],
-    ["Content Studio", "/workspace/studio", "studio"],
-    ["Approvals", "/workspace/approvals", "approvals"],
-    ["Publishing", "/workspace/publishing", "publishing"],
-    ["Inbox", "/workspace/inbox", "inbox"],
-    ["Analytics", "/workspace/analytics", "analytics"],
+  const navGroups: { section: string; items: [string, string, string][] }[] = [
+    {
+      section: "Overview",
+      items: [["Dashboard", "/workspace", "dashboard"]],
+    },
+    {
+      section: "Targeting",
+      items: [
+        ["Target Areas", "/workspace/areas", "areas"],
+        ["Location Profiles", "/workspace/locations", "locations"],
+      ],
+    },
+    {
+      section: "Content",
+      items: [
+        ["Pages", "/workspace/pages", "pages"],
+        ["Content Studio", "/workspace/studio", "studio"],
+        ["Local Planner", "/workspace/planner", "planner"],
+        ["Approvals", "/workspace/approvals", "approvals"],
+        ["Publishing", "/workspace/publishing", "publishing"],
+      ],
+    },
+    {
+      section: "Campaigns",
+      items: [
+        ["Hyperlocal Campaigns", "/workspace/campaigns", "campaigns"],
+        ["Meta Ads Manager", "/workspace/ads", "ads"],
+      ],
+    },
+    {
+      section: "Growth",
+      items: [
+        ["Inbox", "/workspace/inbox", "inbox"],
+        ["Local Leads", "/workspace/leads", "leads"],
+        ["Analytics", "/workspace/analytics", "analytics"],
+        ["Geo Performance", "/workspace/performance", "performance"],
+        ["Recommendations", "/workspace/recommendations", "recommendations"],
+      ],
+    },
   ];
   const memberships = user?.memberships.filter((m) => m.is_active) ?? [];
   const [currentOrgId, setCurrentOrgId] = useState<string | null>(null);
@@ -108,15 +139,18 @@ export function AppShell({
   }, []);
   return (
     <div className="flex min-h-screen bg-slate-50">
-      <aside className="w-56 shrink-0 border-r border-slate-200 bg-white">
-        <div className="px-4 py-4">
-          <a href="/workspace" className="text-lg font-bold tracking-tight text-slate-900">
-            SocialPilot AI
+      <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
+        <div className="border-b border-slate-100 px-4 py-4">
+          <a href="/workspace" className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-sm font-bold text-white">
+              SP
+            </span>
+            <span className="text-base font-bold tracking-tight text-slate-900">SocialPilot AI</span>
           </a>
         </div>
         {memberships.length > 0 && (
-          <div className="px-4 pb-3">
-            <label className="text-xs font-medium uppercase tracking-wide text-slate-400">Workspace</label>
+          <div className="px-4 pt-3">
+            <label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Workspace</label>
             <select
               className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm"
               value={currentOrgId ?? ""}
@@ -135,22 +169,29 @@ export function AppShell({
             </select>
           </div>
         )}
-        <nav className="px-2 pb-4">
-          {nav.map(([label, href, key]) => (
-            <a
-              key={key}
-              href={href}
-              className={`block rounded-md px-3 py-2 text-sm ${
-                active === key
-                  ? "bg-slate-900 font-medium text-white"
-                  : "text-slate-700 hover:bg-slate-100"
-              }`}
-            >
-              {label}
-            </a>
+        <nav className="flex-1 overflow-y-auto px-2 pb-4 pt-2">
+          {navGroups.map((group) => (
+            <div key={group.section} className="mb-2">
+              <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                {group.section}
+              </p>
+              {group.items.map(([label, href, key]) => (
+                <a
+                  key={key}
+                  href={href}
+                  className={`block rounded-md px-3 py-1.5 text-sm ${
+                    active === key
+                      ? "bg-slate-900 font-medium text-white"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  }`}
+                >
+                  {label}
+                </a>
+              ))}
+            </div>
           ))}
         </nav>
-        <div className="mt-auto px-4 pb-4 text-xs text-slate-500">
+        <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
           {user && <p className="mb-2 truncate">{user.user.email}</p>}
           <button
             className="rounded-md border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-100"

@@ -1,4 +1,4 @@
-"""Application configuration via pydantic-settings.
+﻿"""Application configuration via pydantic-settings.
 
 All Twelve-Factor config comes from environment variables / .env.
 Secrets default to empty strings; config validation runs at startup so
@@ -60,7 +60,8 @@ class Settings(BaseSettings):
     META_GRAPH_API_VERSION: str = "v23.0"
     META_REDIRECT_URI: str = ""
     META_WEBHOOK_VERIFY_TOKEN: str = ""
-    META_WEBHOOK_APP_SECRET: str = ""
+    META_WEBHOOK_APP_SECRET: str = ''
+    META_ADS_ACCESS_TOKEN: str = ''
 
     # --- Telegram ---
     TELEGRAM_BOT_TOKEN: str = ""
