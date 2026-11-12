@@ -44,3 +44,7 @@ Thumbs.db
 
 # --- docker local data ---
 .docker-data/
+
+backend/.venv311/
+package-lock.json
+apps/package-lock.json

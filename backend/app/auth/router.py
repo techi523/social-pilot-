@@ -102,7 +102,12 @@ async def login(
 
 
 @router.post("/refresh", response_model=TokenPair)
-async def refresh(body: RefreshRequest, db: AsyncSession = Depends(get_db)) -> TokenPair:
+async def refresh(
+    body: RefreshRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> TokenPair:
+    await enforce_rate_limit(request, bucket="refresh", limit=60, window_seconds=60)
     try:
         payload = security.decode_token(body.refresh_token, "refresh")
     except pyjwt.ExpiredSignatureError:

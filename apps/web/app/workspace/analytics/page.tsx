@@ -9,6 +9,15 @@ type PageItem = { id: string; name: string; is_selected: boolean };
 type Metrics = { series?: Record<string, { value: number; delta?: number }[]>; latest?: Record<string, number>; delta?: Record<string, number> };
 type Rec = { id: string; kind: string; title: string; evidence: Record<string, unknown>; action: string; status: string; created_at?: string };
 
+function formatMetric(value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (typeof value === "number") {
+    if (Number.isInteger(value)) return value.toLocaleString();
+    return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  }
+  return String(value);
+}
+
 export default function AnalyticsPage() {
   const [pages, setPages] = useState<PageItem[]>([]);
   const [pageId, setPageId] = useState("");
@@ -148,7 +157,7 @@ export default function AnalyticsPage() {
                     <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
                       {metric.replace(/_/g, " ")}
                     </p>
-                    <p className="mt-1 text-2xl font-bold text-slate-900">{value ?? "—"}</p>
+                    <p className="mt-1 text-2xl font-bold text-slate-900">{formatMetric(value)}</p>
                     {delta !== undefined && (
                       <p className={`mt-1 text-xs ${delta >= 0 ? "text-emerald-600" : "text-red-600"}`}>
                         {delta >= 0 ? "▲" : "▼"} {Math.round(Math.abs(delta))}% vs previous period

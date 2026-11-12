@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { api, ApiError, formatDateTime } from "../../../lib/api";
@@ -118,14 +118,14 @@ export default function ApprovalsPage() {
               {historyFor === c.id && (
                 <div className="mt-3 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm">
                   <p className="font-medium text-slate-700">Approval history</p>
-                  {!history && <p className="text-slate-500">Loading…</p>}
+                  {!history && <p className="text-slate-500">Loadingâ€¦</p>}
                   {history && history.length === 0 && (
                     <p className="text-slate-500">No decisions recorded yet.</p>
                   )}
                   {history &&
                     history.map((h, i) => (
                       <p key={i} className="mt-1 text-slate-600">
-                        <StatusPill value={h.action} /> {h.note ?? ""} · {formatDateTime(h.created_at)}
+                        <StatusPill value={h.action} /> {h.note ?? ""} Â· {formatDateTime(h.created_at)}
                       </p>
                     ))}
                 </div>

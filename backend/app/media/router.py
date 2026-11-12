@@ -2,7 +2,7 @@
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,6 +11,7 @@ from app.auth.dependencies import require_permission
 from app.core.audit import record_audit
 from app.core.db import get_db
 from app.core.rbac import Permission
+from app.core.rate_limit import enforce_rate_limit
 from app.media.image_service import (
     ImageGenerationError,
     ImageNotConfigured,
@@ -56,9 +57,11 @@ def _serialize(asset: MediaAsset) -> dict:
 @router.post("/generate")
 async def generate(
     body: ImageGenRequest,
+    request: Request,
     ctx=Depends(require_permission(Permission.CONTENT_CREATE)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
+    await enforce_rate_limit(request, bucket="media-generate", limit=20, window_seconds=60)
     try:
         items = await generate_and_store(
             db,
@@ -104,9 +107,11 @@ async def generate(
 @router.post("/upload")
 async def upload(
     file: UploadFile,
+    request: Request,
     ctx=Depends(require_permission(Permission.CONTENT_CREATE)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
+    await enforce_rate_limit(request, bucket="media-upload", limit=30, window_seconds=60)
     data = await file.read()
     if not data:
         raise HTTPException(status_code=422, detail="empty file")

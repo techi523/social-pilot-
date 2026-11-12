@@ -7,6 +7,9 @@ error when unconfigured - never silently simulated.
 
 import base64
 import hashlib
+import ipaddress
+import socket
+from urllib.parse import urlparse
 
 import httpx
 
@@ -21,6 +24,37 @@ IMAGE_SIZES = {
     "1536x1024": (1536, 1024),   # landscape (OpenAI gpt-image-1 supports)
     "1024x1536": (1024, 1536),   # portrait
 }
+
+# Allowlisted hostnames for image fetch (only provider-controlled URLs).
+_ALLOWED_IMAGE_HOSTS = frozenset({
+    "api.openai.com",
+    "api.anthropic.com",
+    "api.groq.com",
+    "image_generation.replicate.ai",
+    "api.stability.ai",
+})
+
+
+def _is_safe_url(url: str) -> bool:
+    """Block private/loopback/link-local addresses and non-allowlisted hosts."""
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return False
+    if parsed.scheme not in ("http", "https"):
+        return False
+    host = (parsed.hostname or "").lower()
+    if not host or host not in _ALLOWED_IMAGE_HOSTS:
+        return False
+    try:
+        # Resolve and block private ranges
+        for info in socket.getaddrinfo(host, parsed.port or 443):
+            ip = ipaddress.ip_address(info[4][0])
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast:
+                return False
+    except socket.gaierror:
+        return False
+    return True
 
 
 def image_status() -> dict:
@@ -87,6 +121,8 @@ async def generate_and_store(
                 url = item.get("url")
                 if not url:
                     continue
+                if not _is_safe_url(url):
+                    raise ImageGenerationError("image provider returned an unsafe URL; refusing to fetch")
                 async with httpx.AsyncClient(timeout=120) as client:
                     fetched = await client.get(url)
                 data = fetched.content

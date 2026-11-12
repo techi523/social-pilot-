@@ -72,7 +72,7 @@ async def user_loop(user_id: int, stop_at: float, base_url: str, stats: Stats) -
             pass
         while time.monotonic() < stop_at:
             await one_call(client, "/health", stats)
-            await one_call(client, "/api/v1/health", stats)
+            await one_call(client, "/ready", stats)
             await asyncio.sleep(0.05)
 
 

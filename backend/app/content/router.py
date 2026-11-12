@@ -2,7 +2,7 @@
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,6 +16,7 @@ from app.content.service import generate_post_content
 from app.core.audit import record_audit
 from app.core.db import get_db
 from app.core.rbac import Permission
+from app.core.rate_limit import enforce_rate_limit
 from app.social_accounts.models import SocialPage
 
 MAX_HASHTAGS = 12
@@ -78,9 +79,11 @@ async def _get_content(db, content_id: uuid.UUID, org_id: uuid.UUID) -> Generate
 @router.post("/generate")
 async def generate(
     body: GenerateRequest,
+    request: Request,
     ctx=Depends(require_permission(Permission.CONTENT_CREATE)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
+    await enforce_rate_limit(request, bucket="content-generate", limit=30, window_seconds=60)
     if body.page_id is not None:
         page = await db.get(SocialPage, body.page_id)
         if page is None or page.organization_id != ctx.organization.id:
@@ -181,9 +184,11 @@ async def get_content_quality(
 async def patch_content(
     content_id: uuid.UUID,
     body: ContentPatch,
+    request: Request,
     ctx=Depends(require_permission(Permission.CONTENT_CREATE)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
+    await enforce_rate_limit(request, bucket="content-patch", limit=60, window_seconds=60)
     content = await _get_content(db, content_id, ctx.organization.id)
     if body.body is not None:
         content.body = body.body
@@ -232,9 +237,11 @@ async def delete_content(
 @router.post("/{content_id}/regenerate")
 async def regenerate_content(
     content_id: uuid.UUID,
+    request: Request,
     ctx=Depends(require_permission(Permission.CONTENT_CREATE)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
+    await enforce_rate_limit(request, bucket="content-regenerate", limit=20, window_seconds=60)
     content = await _get_content(db, content_id, ctx.organization.id)
     page = await db.get(SocialPage, content.page_id) if content.page_id else None
     try:

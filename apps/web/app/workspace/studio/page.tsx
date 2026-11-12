@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { api, ApiError, formatDateTime } from "../../../lib/api";
@@ -107,7 +107,7 @@ export default function StudioPage() {
       await api(`/content/${detail.id}`, { method: "PATCH", body: { body: text, hashtags } });
       await load();
       await showDetail({ ...detail, body: text, hashtags });
-      setNotice("Saved — approval was reset because content changed.");
+      setNotice("Saved â€” approval was reset because content changed.");
     } catch (e) {
       setError(e instanceof ApiError ? e.detail : "Save failed");
     }
@@ -161,7 +161,7 @@ export default function StudioPage() {
         <form onSubmit={generate} className="mt-3 grid grid-cols-2 gap-3">
           <input
             required
-            placeholder="Topic — what should this post say?"
+            placeholder="Topic â€” what should this post say?"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             className="col-span-2 rounded-md border border-slate-300 px-3 py-2 text-sm"
@@ -205,12 +205,12 @@ export default function StudioPage() {
             disabled={busy}
             className="col-span-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
           >
-            {busy ? "Generating…" : "Generate draft"}
+            {busy ? "Generatingâ€¦" : "Generate draft"}
           </button>
         </form>
         <p className="mt-2 text-xs text-slate-500">
           AI generation requires configured AI credentials on the server (AI_PROVIDER / AI_API_KEY).
-          Everything lands as a draft — nothing publishes without approval.
+          Everything lands as a draft â€” nothing publishes without approval.
         </p>
       </Card>
 
@@ -235,7 +235,7 @@ export default function StudioPage() {
       {!items && !error && <Spinner />}
       {items !== null && items.length === 0 && (
         <Card>
-          <p className="text-sm text-slate-600">No content yet — generate the first draft above.</p>
+          <p className="text-sm text-slate-600">No content yet â€” generate the first draft above.</p>
         </Card>
       )}
       {items !== null && items.length > 0 && (
@@ -284,7 +284,7 @@ export default function StudioPage() {
                 </div>
               </div>
               <button onClick={() => setOpen(null)} className="text-slate-500 hover:text-slate-800">
-                ✕
+                âœ•
               </button>
             </div>
 
@@ -294,7 +294,7 @@ export default function StudioPage() {
                 <ul className="mt-1 list-disc pl-5 text-amber-800">
                   {quality.findings.map((f, i) => (
                     <li key={i}>
-                      <b>{f.code}</b> — {f.message}
+                      <b>{f.code}</b> â€” {f.message}
                     </li>
                   ))}
                 </ul>
@@ -307,7 +307,6 @@ export default function StudioPage() {
             <textarea
               value={editBody}
               onChange={(e) => setEditBody(e.target.value)}
-              defaultValue={detail.body ?? ""}
               rows={6}
               className="mt-4 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
             />

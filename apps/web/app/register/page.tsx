@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ApiError, register } from "../../lib/api";
+import { ApiError, login, register } from "../../lib/api";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -20,8 +20,9 @@ export default function RegisterPage() {
       setOk(true);
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : "Registration failed");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   return (

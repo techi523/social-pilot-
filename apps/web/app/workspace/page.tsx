@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { api, ApiError, formatDateTime, getOrgId, setOrgId } from "../../lib/api";
 import { Card, ErrorNote, StatusPill } from "../../lib/ui";
-import { Page } from "../../lib/page";
+import { Page, orgSetupNeeded } from "../../lib/page";
 
 type Org = { id: string; name: string; slug: string; role?: string };
 type PageItem = { id: string; name: string; status: string; is_selected: boolean };
@@ -66,7 +66,7 @@ export default function DashboardPage() {
   return (
     <Page active="dashboard" title="Dashboard">
       <ErrorNote message={error} />
-      {!error && orgs === null && <Card>Loading…</Card>}
+      {!error && orgs === null && <Card>Loadingâ€¦</Card>}
 
       {orgs !== null && orgs.length === 0 && (
         <Card>
@@ -101,18 +101,18 @@ export default function DashboardPage() {
             </Card>
             <Card>
               <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Pending approvals</p>
-              <p className="mt-1 text-3xl font-bold text-slate-900">{pending ?? "—"}</p>
+              <p className="mt-1 text-3xl font-bold text-slate-900">{pending ?? "â€”"}</p>
               <p className="mt-1 text-xs text-slate-500">awaiting a human decision</p>
             </Card>
             <Card>
               <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Facebook</p>
               <p className="mt-1 text-lg font-semibold text-slate-900">
-                {metaConfigured === null ? "…" : metaConfigured ? "Ready to connect" : "Awaiting credentials"}
+                {metaConfigured === null ? "â€¦" : metaConfigured ? "Ready to connect" : "Awaiting credentials"}
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 {metaConfigured === false
                   ? "META_APP_ID / META_APP_SECRET not set on the server"
-                  : "Pages → Connect to authorize"}
+                  : "Pages â†’ Connect to authorize"}
               </p>
             </Card>
           </div>
@@ -120,7 +120,7 @@ export default function DashboardPage() {
           <Card>
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-slate-900">Recent publishing</h2>
-              <a href="/app/publishing" className="text-sm text-slate-600 underline">
+              <a href="/workspace/publishing" className="text-sm text-slate-600 underline">
                 View all
               </a>
             </div>
@@ -139,7 +139,7 @@ export default function DashboardPage() {
                   {slots.map((s) => (
                     <tr key={s.schedule_id}>
                       <td className="py-2 pr-4 text-slate-700">
-                        {s.content_preview ?? "—"}
+                        {s.content_preview ?? "â€”"}
                       </td>
                       <td className="py-2 pr-4">
                         <StatusPill value={s.status} />

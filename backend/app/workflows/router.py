@@ -283,13 +283,13 @@ async def approval_history(
 async def submit_content(
     content_id: uuid.UUID,
     body: DecisionBody | None = None,
-    ctx: OrgContext = Depends(get_org_context),
+    ctx: OrgContext = Depends(require_permission(Permission.CONTENT_SUBMIT_APPROVAL)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     content = await approval_flow.submit_for_approval(
         db,
         ctx=ctx,
-        permission_ok=ctx.can(Permission.CONTENT_SUBMIT_APPROVAL),
+        permission_ok=True,
         content_id=content_id,
         note=(body.note if body else None),
     )
@@ -300,7 +300,7 @@ async def submit_content(
 async def approve_content(
     content_id: uuid.UUID,
     body: DecisionBody | None = None,
-    ctx: OrgContext = Depends(get_org_context),
+    ctx: OrgContext = Depends(require_permission(Permission.CONTENT_APPROVE)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     content = await approval_flow.approve(db, ctx=ctx, content_id=content_id, note=(body.note if body else None))
@@ -311,7 +311,7 @@ async def approve_content(
 async def reject_content(
     content_id: uuid.UUID,
     body: DecisionBody | None = None,
-    ctx: OrgContext = Depends(get_org_context),
+    ctx: OrgContext = Depends(require_permission(Permission.CONTENT_APPROVE)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     content = await approval_flow.reject(db, ctx=ctx, content_id=content_id, note=(body.note if body else ""))
@@ -322,7 +322,7 @@ async def reject_content(
 async def request_changes_content(
     content_id: uuid.UUID,
     body: DecisionBody | None = None,
-    ctx: OrgContext = Depends(get_org_context),
+    ctx: OrgContext = Depends(require_permission(Permission.CONTENT_APPROVE)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     content = await approval_flow.request_changes(db, ctx=ctx, content_id=content_id, note=(body.note if body else ""))

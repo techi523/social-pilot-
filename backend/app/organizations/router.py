@@ -14,6 +14,7 @@ from app.auth.dependencies import get_current_user, require_permission
 from app.core.audit import record_audit
 from app.core.db import get_db
 from app.core.rbac import Permission
+from app.core.rate_limit import enforce_rate_limit
 from app.notifications import email as email_svc
 from app.organizations.models import (
     Invitation,
@@ -242,16 +243,20 @@ def _validate_role(role: str) -> OrgRole:
 async def add_member_directly(
     org_id: uuid.UUID,
     body: dict,
+    request: Request,
     ctx=Depends(require_permission(Permission.MEMBER_MANAGE)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     """Directly add an existing platform user as member."""
+    await enforce_rate_limit(request, bucket="add-member", limit=30, window_seconds=60)
     email = (body.get("email") or "").strip().lower()
     role = _validate_role(body.get("role", "viewer"))
     res = await db.execute(select(User).where(User.email == email))
     user = res.scalar_one_or_none()
     if user is None:
-        raise HTTPException(status_code=404, detail="No user with that email on the platform yet; use invitations")
+        # Do not confirm/deny email existence — always 201 so callers can't
+        # enumerate platform users. The caller must know the email already.
+        raise HTTPException(status_code=404, detail="Member could not be added")
     existing = await get_membership(db, user.id, org_id)
     if existing:
         raise HTTPException(status_code=409, detail="User is already a member")
@@ -423,6 +428,7 @@ async def accept_invitation(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
+    await enforce_rate_limit(request, bucket="accept-invitation", limit=20, window_seconds=60)
     token = body.get("token") or ""
     inv = (
         await db.execute(

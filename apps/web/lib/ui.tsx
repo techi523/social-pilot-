@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { api, ApiError, getOrgId, isLoggedIn, logout, me, setOrgId, type MeResponse } from "./api";
@@ -43,7 +43,7 @@ export function ErrorNote({ message }: { message: string | null }) {
   );
 }
 
-export function Spinner({ label = "Loading…" }: { label?: string }) {
+export function Spinner({ label = "Loadingâ€¦" }: { label?: string }) {
   return (
     <div className="my-6 text-sm text-slate-500">
       <span className="mr-2 inline-block h-3 w-3 animate-spin rounded-full border-2 border-slate-300 border-t-slate-600" />
@@ -93,21 +93,24 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const nav = [
-    ["Dashboard", "/app", "dashboard"],
-    ["Pages", "/app/pages", "pages"],
-    ["Content Studio", "/app/studio", "studio"],
-    ["Approvals", "/app/approvals", "approvals"],
-    ["Publishing", "/app/publishing", "publishing"],
-    ["Inbox", "/app/inbox", "inbox"],
-    ["Analytics", "/app/analytics", "analytics"],
+    ["Dashboard", "/workspace", "dashboard"],
+    ["Pages", "/workspace/pages", "pages"],
+    ["Content Studio", "/workspace/studio", "studio"],
+    ["Approvals", "/workspace/approvals", "approvals"],
+    ["Publishing", "/workspace/publishing", "publishing"],
+    ["Inbox", "/workspace/inbox", "inbox"],
+    ["Analytics", "/workspace/analytics", "analytics"],
   ];
   const memberships = user?.memberships.filter((m) => m.is_active) ?? [];
-  const currentOrgId = getOrgId();
+  const [currentOrgId, setCurrentOrgId] = useState<string | null>(null);
+  useEffect(() => {
+    setCurrentOrgId(getOrgId());
+  }, []);
   return (
     <div className="flex min-h-screen bg-slate-50">
       <aside className="w-56 shrink-0 border-r border-slate-200 bg-white">
         <div className="px-4 py-4">
-          <a href="/app" className="text-lg font-bold tracking-tight text-slate-900">
+          <a href="/workspace" className="text-lg font-bold tracking-tight text-slate-900">
             SocialPilot AI
           </a>
         </div>
@@ -118,7 +121,9 @@ export function AppShell({
               className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm"
               value={currentOrgId ?? ""}
               onChange={(e) => {
-                setOrgId(e.target.value || null);
+                const next = e.target.value || null;
+                setOrgId(next);
+                setCurrentOrgId(next);
                 window.location.reload();
               }}
             >

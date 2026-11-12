@@ -5,7 +5,7 @@
 // - active organization id (X-Organization-Id) in localStorage
 // - transparent access-token refresh on 401
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8100") + "/api/v1";
+const API_BASE = `${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "")}/api/v1`;
 
 export type TokenPair = { access_token: string; refresh_token: string };
 
@@ -100,12 +100,26 @@ export async function api<T = unknown>(
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
 
-  let res = await doFetch();
+  let res: Response;
+  try {
+    res = await doFetch();
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Network request failed";
+    throw new ApiError(0, `Cannot reach API (${API_BASE}). ${msg}`);
+  }
   if (res.status === 401 && auth && tokens) {
-    const refreshed = await refreshTokens();
-    if (refreshed) {
-      headers["Authorization"] = `Bearer ${refreshed.access_token}`;
-      res = await doFetch();
+    // Only retry idempotent requests (GET, HEAD, OPTIONS) after a refresh.
+    // Retrying POST/PATCH/DELETE could re-send side effects.
+    const isIdempotent = method === "GET" || method === "HEAD" || method === "OPTIONS";
+    if (isIdempotent) {
+      const refreshed = await refreshTokens();
+      if (refreshed) {
+        headers["Authorization"] = `Bearer ${refreshed.access_token}`;
+        res = await doFetch();
+      } else {
+        setTokens(null);
+        throw new ApiError(401, "Session expired — please log in again");
+      }
     } else {
       setTokens(null);
       throw new ApiError(401, "Session expired — please log in again");

@@ -124,6 +124,19 @@ export default function PagesPage() {
                   >
                     {p.is_selected ? "Deselect" : "Select"}
                   </button>
+                  <button
+                    onClick={async () => {
+                      try {
+                        await api(`/pages/${p.id}/disconnect`, { method: "DELETE" });
+                        await load();
+                      } catch (e) {
+                        setError(e instanceof ApiError ? e.detail : "Disconnect failed");
+                      }
+                    }}
+                    className="ml-2 rounded-md border border-red-300 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+                  >
+                    Disconnect
+                  </button>
                 </td>
               </tr>
             ))}

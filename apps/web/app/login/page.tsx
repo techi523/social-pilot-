@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { ApiError, login } from "../../lib/api";
@@ -15,7 +15,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await login(email, password);
-      window.location.href = "/app";
+      window.location.href = "/workspace";
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : "Login failed");
       setBusy(false);
@@ -58,10 +58,15 @@ export default function LoginPage() {
           disabled={busy}
           className="w-full rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
         >
-          {busy ? "Logging in…" : "Log in"}
+          {busy ? "Logging inâ€¦" : "Log in"}
         </button>
       </form>
       <p className="mt-4 text-sm text-slate-600">
+        <a href="/forgot-password" className="font-medium text-slate-900 underline">
+          Forgot password?
+        </a>
+      </p>
+      <p className="mt-2 text-sm text-slate-600">
         No account?{" "}
         <a href="/register" className="font-medium text-slate-900 underline">
           Register

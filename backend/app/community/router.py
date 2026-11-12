@@ -3,7 +3,7 @@
 import uuid
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,6 +23,7 @@ from app.content.models import AIUsage, ContentKind, ContentStatus, GeneratedCon
 from app.core.audit import record_audit
 from app.core.db import get_db
 from app.core.rbac import Permission
+from app.core.rate_limit import enforce_rate_limit
 from app.integrations.meta.client import GraphClient
 from app.social_accounts.models import SocialPage
 
@@ -162,9 +163,11 @@ async def conversation_detail(
 async def assign_conversation(
     conversation_id: uuid.UUID,
     body: AssignBody,
+    request: Request,
     ctx: OrgContext = Depends(require_permission(Permission.INBOX_REPLY)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
+    await enforce_rate_limit(request, bucket="inbox-assign", limit=30, window_seconds=60)
     conv = await _load_conversation(db, conversation_id, ctx.organization.id)
     if body.user_id is not None:
         from app.organizations.models import Membership
@@ -193,9 +196,11 @@ async def assign_conversation(
 @router.post("/conversations/{conversation_id}/hide")
 async def hide_conversation(
     conversation_id: uuid.UUID,
+    request: Request,
     ctx: OrgContext = Depends(require_permission(Permission.INBOX_MODERATE)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
+    await enforce_rate_limit(request, bucket="inbox-hide", limit=30, window_seconds=60)
     conv = await _load_conversation(db, conversation_id, ctx.organization.id)
     conv.status = ConversationStatus.HIDDEN
     await db.flush()
@@ -241,9 +246,11 @@ class ClassifyBody(BaseModel):
 @router.post("/messages/{message_id}/classify")
 async def classify_message(
     message_id: uuid.UUID,
+    request: Request,
     ctx: OrgContext = Depends(require_permission(Permission.INBOX_VIEW)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
+    await enforce_rate_limit(request, bucket="inbox-classify", limit=30, window_seconds=60)
     msg = await _load_message(db, message_id, ctx.organization.id)
     if not msg.message_text:
         raise HTTPException(status_code=409, detail="Message has no text to classify")
