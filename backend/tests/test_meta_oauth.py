@@ -247,10 +247,17 @@ async def test_connect_account_persists_encrypted_tokens(client, db_engine, uniq
         plaintexts = {t.encrypted_token for t in tokens}
         assert "PAGE-TOKEN-A" not in str(plaintexts)  # never stored plaintext
 
-        # decrypt roundtrip for the page token
-        page_token_row = (await s.execute(select(OAuthToken).where(OAuthToken.social_page_id.is_not(None) & OAuthToken.social_page_id.in_(page_ids)))).scalars().first()
+        # decrypt roundtrip for the page token (join on page identity, not row order)
+        page_token_row = (
+            await s.execute(
+                select(OAuthToken)
+                .join(SocialPage, OAuthToken.social_page_id == SocialPage.id)
+                .where(SocialPage.external_page_id == "111222333")
+            )
+        ).scalars().first()
         from app.core import security as sec
 
+        assert page_token_row is not None
         assert sec.decrypt_secret(page_token_row.encrypted_token) == "PAGE-TOKEN-A"
 
         pages = page_rows

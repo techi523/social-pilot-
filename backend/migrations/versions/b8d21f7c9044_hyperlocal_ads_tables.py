@@ -96,6 +96,7 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('organization_id', 'external_account_id', name='uq_adaccount_org_external')
     )
+    op.create_index('ix_advertising_accounts_organization_id', 'advertising_accounts', ['organization_id'])
 
     op.create_table('advertising_campaigns',
     sa.Column('id', sa.UUID(), nullable=False),

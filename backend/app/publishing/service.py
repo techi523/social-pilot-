@@ -186,7 +186,13 @@ async def _attempt_publish(slot, content, page) -> tuple[str, str | None]:
     return str(body.get("post_id") or body.get("id")), None
 
 
-async def _finalize(schedule_id: str, content_id, external_post_id: str, external_media_id: str | None) -> dict:
+async def _finalize(
+    schedule_id: str,
+    content_id,
+    external_post_id: str,
+    external_media_id: str | None,
+    verification: dict | None = None,
+) -> dict:
     from app.content.models import GeneratedContent
 
     engine = _engine()
@@ -225,6 +231,8 @@ async def _finalize(schedule_id: str, content_id, external_post_id: str, externa
             publishing["external_post_id"] = external_post_id
             if external_media_id:
                 publishing["external_media_id"] = external_media_id
+            if verification is not None:
+                publishing["verification"] = verification
             meta["publishing"] = publishing
             await conn.execute(
                 update(GeneratedContent)
@@ -313,7 +321,30 @@ async def _flow(schedule_id: str) -> dict:
         await _mark_failure(schedule_id, f"publish rejected ({exc.message})", retryable=False)
         return {"detail": f"publish rejected: {exc.message}", "ok": False}
 
-    return await _finalize(schedule_id, slot.content_id, external_post_id, external_media_id)
+    verification = await _verify_published_post(page, external_post_id)
+    return await _finalize(
+        schedule_id, slot.content_id, external_post_id, external_media_id, verification
+    )
+
+
+async def _verify_published_post(page, external_post_id: str) -> dict | None:
+    """Re-read the post from Graph to confirm it is actually live.
+
+    Never blocks a successful publish: if the readback fails transiently the
+    publish stays valid and is marked unverified for a later check.
+    """
+    try:
+        token = await _page_token(page)
+        async with GraphClient(token) as client:
+            body = await client.get(
+                external_post_id,
+                params={"fields": "id,created_time,message"},
+            )
+        if str(body.get("id", "")) == external_post_id:
+            return {"verified": True, "verified_at": datetime.now(UTC).isoformat()}
+        return {"verified": False, "reason": "id mismatch on readback"}
+    except Exception as exc:  # noqa: BLE001 - verification must not fail publishing
+        return {"verified": False, "reason": f"readback unavailable ({type(exc).__name__})"}
 
 
 @celery_app.task(

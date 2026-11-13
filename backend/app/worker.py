@@ -34,6 +34,11 @@ celery_app = Celery(
         "app.tasks.notifications",
         "app.tasks.engagement",
         "app.tasks.tokens",
+        # Task modules that carry the real implementations (the app.tasks.*
+        # counterparts are placeholder stubs for later milestones).
+        "app.publishing.service",
+        "app.content.tasks",
+        "app.community.tasks",
     ],
 )
 
