@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../../../lib/api";
-import { Card, ErrorNote, Spinner } from "../../../lib/ui";
+import { Badge, Button, Card, CardHeader, EmptyState, ErrorNote, Field, Input, LoadingBlock, Select, Textarea, toast } from "../../../lib/ui";
+import { Icon } from "../../../lib/icons";
 import { Page } from "../../../lib/page";
 
 type PageItem = { id: string; name: string; is_selected: boolean };
@@ -34,17 +35,15 @@ export default function LocalPlannerPage() {
   const [genTopic, setGenTopic] = useState("");
   const [variant, setVariant] = useState<VariantResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const list = await api<PageItem[]>("/pages");
+        const [list, locs] = await Promise.all([api<PageItem[]>("/pages"), api<{ items: Profile[] }>("/hyperlocal/locations")]);
         setPages(list);
         if (list.length) setPageId(list[0].id);
-        const locs = await api<{ items: Profile[] }>("/hyperlocal/locations");
         setProfiles(locs.items);
         if (locs.items.length) setProfileId(locs.items[0].id);
       } catch (e) {
@@ -67,10 +66,18 @@ export default function LocalPlannerPage() {
     loadStrategies(pageId);
   }, [pageId]);
 
+  function selectStrategy(s: Strategy) {
+    setProfileId(s.location_profile_id ?? "");
+    setForm({
+      topics: s.topics.join(", "),
+      community_notes: s.community_notes ?? "",
+      language: s.language ?? "en",
+    });
+  }
+
   async function saveStrategy() {
     setBusy(true);
     setError(null);
-    setNotice(null);
     try {
       await api(`/hyperlocal/pages/${pageId}/strategies`, {
         method: "PUT",
@@ -83,7 +90,7 @@ export default function LocalPlannerPage() {
           language: form.language,
         },
       });
-      setNotice("Location content strategy saved.");
+      toast("Location content strategy saved");
       await loadStrategies(pageId);
     } catch (e) {
       setError(e instanceof ApiError ? e.detail : "Save failed");
@@ -106,120 +113,160 @@ export default function LocalPlannerPage() {
         },
       });
       setVariant(res);
+      toast("Location draft generated");
     } catch (e) {
       setError(e instanceof ApiError ? e.detail : "Generation failed");
     }
     setBusy(false);
   }
 
-  const input = "w-full rounded-md border border-slate-300 px-3 py-2 text-sm";
-
   return (
-    <Page active="planner" title="Local Content Planner">
+    <Page
+      active="planner"
+      title="Content Planner"
+      subtitle="Per-location content strategy and the hyperlocal AI strategist"
+    >
       <ErrorNote message={error} />
-      {notice && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{notice}</div>}
-      {!loaded && <Spinner />}
-      {loaded && pages.length === 0 && (
+      {!loaded && !error && <Card><LoadingBlock rows={4} /></Card>}
+      {loaded && pages.length === 0 && !error && (
         <Card>
-          <p className="text-sm text-slate-600">Connect a Facebook Page first.</p>
+          <EmptyState
+            icon={<Icon.Facebook className="h-5 w-5" />}
+            title="Connect a Facebook Page first"
+            description="The planner works per page — authorize a page from Social Accounts, then come back."
+            action={<Button onClick={() => (window.location.href = "/workspace/pages")}>Open Social Accounts</Button>}
+          />
         </Card>
       )}
       {loaded && pages.length > 0 && (
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <Card className="mb-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Page & location</p>
-              <div className="flex gap-2">
-                <select value={pageId} onChange={(e) => setPageId(e.target.value)} className={input}>
-                  {pages.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-                <select value={profileId} onChange={(e) => setProfileId(e.target.value)} className={input}>
-                  {profiles.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </Card>
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+          {/* Left: strategy */}
+          <div className="space-y-5">
             <Card>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Location strategy (topics, community notes)
-              </p>
-              <input className={`${input} mb-2`} placeholder="Topics, comma-separated (e.g. produce prices, market days)" value={form.topics} onChange={(e) => setForm({ ...form, topics: e.target.value })} />
-              <textarea className={`${input} h-20`} placeholder="Community notes (verified facts only — never invented)" value={form.community_notes} onChange={(e) => setForm({ ...form, community_notes: e.target.value })} />
-              <div className="mt-2 flex items-center justify-between">
-                <select value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value })} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
-                  <option value="en">English</option>
-                  <option value="sw">Kiswahili</option>
-                </select>
-                <button onClick={saveStrategy} disabled={busy} className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-40">
-                  Save strategy
-                </button>
+              <CardHeader title="Page & location" subtitle="Pick the page and the location profile to plan for" />
+              <div className="grid grid-cols-1 gap-3.5 p-5 sm:grid-cols-2">
+                <Field label="Page">
+                  <Select value={pageId} onChange={(e) => setPageId(e.target.value)}>
+                    {pages.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field label="Location profile">
+                  <Select value={profileId} onChange={(e) => setProfileId(e.target.value)}>
+                    <option value="">General (no location)</option>
+                    {profiles.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
               </div>
             </Card>
-            {strategies.length > 0 && (
-              <div className="mt-4 space-y-2">
-                {strategies.map((s) => (
-                  <Card key={s.id}>
-                    <p className="text-sm font-medium text-slate-800">
-                      {profiles.find((p) => p.id === s.location_profile_id)?.name ?? "General"}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500">Topics: {s.topics.join(", ") || "—"}</p>
-                    {s.community_notes && <p className="mt-1 text-xs text-slate-500">{s.community_notes}</p>}
-                  </Card>
-                ))}
+
+            <Card>
+              <CardHeader title="Location strategy" subtitle="Topics and verified community notes steer the AI" />
+              <div className="space-y-3.5 p-5">
+                <Field label="Topics" hint="Comma-separated — e.g. produce prices, market days">
+                  <Input placeholder="produce prices, market days" value={form.topics} onChange={(e) => setForm({ ...form, topics: e.target.value })} />
+                </Field>
+                <Field label="Community notes" hint="Verified facts only — never invented">
+                  <Textarea rows={3} placeholder="e.g. Saturday market runs 6am–2pm on Main Street" value={form.community_notes} onChange={(e) => setForm({ ...form, community_notes: e.target.value })} />
+                </Field>
+                <div className="flex items-end justify-between gap-3">
+                  <div className="w-40">
+                    <Field label="Language">
+                      <Select value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value })}>
+                        <option value="en">English</option>
+                        <option value="sw">Kiswahili</option>
+                      </Select>
+                    </Field>
+                  </div>
+                  <Button disabled={busy} onClick={saveStrategy}>
+                    {busy ? "Saving…" : "Save strategy"}
+                  </Button>
+                </div>
               </div>
+            </Card>
+
+            {strategies.length > 0 && (
+              <Card>
+                <CardHeader title="Saved strategies" subtitle="Click one to load it into the editor above" actions={<Badge tone="neutral">{strategies.length}</Badge>} />
+                <ul className="divide-y divide-line">
+                  {strategies.map((s) => (
+                    <li key={s.id}>
+                      <button onClick={() => selectStrategy(s)} className="w-full px-5 py-3 text-left transition-colors hover:bg-surface2">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-sm font-medium text-fg">
+                            {profiles.find((p) => p.id === s.location_profile_id)?.name ?? "General"}
+                          </p>
+                          <Badge tone="info">{s.language === "sw" ? "Kiswahili" : "English"}</Badge>
+                        </div>
+                        <p className="mt-0.5 truncate text-xs text-muted">Topics: {s.topics.join(", ") || "—"}</p>
+                        {s.community_notes && <p className="mt-0.5 truncate text-xs text-faint">{s.community_notes}</p>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
             )}
           </div>
-          <div>
-            <Card className="mb-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Hyperlocal AI strategist
-              </p>
-              <input
-                className={input}
-                placeholder="Topic (e.g. weekend fresh produce offer)"
-                value={genTopic}
-                onChange={(e) => setGenTopic(e.target.value)}
-              />
-              <button
-                onClick={generate}
-                disabled={busy || !genTopic || !profileId}
-                className="mt-2 w-full rounded-md bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-medium text-white hover:from-blue-700 hover:to-indigo-700 disabled:opacity-40"
-              >
-                {busy ? "Generating…" : "Generate location content"}
-              </button>
-              <p className="mt-2 text-[11px] text-slate-400">
-                The AI only uses facts from your brief and location profile. It never invents local events,
-                statistics, businesses or prices.
-              </p>
+
+          {/* Right: AI strategist */}
+          <div className="space-y-5">
+            <Card>
+              <CardHeader title="Hyperlocal AI strategist" subtitle="Drafts grounded in your brief and location profile" />
+              <div className="p-5">
+                <Field label="Topic" required>
+                  <Input placeholder="e.g. weekend fresh produce offer" value={genTopic} onChange={(e) => setGenTopic(e.target.value)} />
+                </Field>
+                <Button
+                  className="mt-3.5 w-full"
+                  size="lg"
+                  disabled={busy || !genTopic || !profileId}
+                  title={!profileId ? "Select a location profile first" : undefined}
+                  onClick={generate}
+                >
+                  <Icon.Sparkles className="h-4 w-4" />
+                  {busy ? "Generating…" : "Generate location content"}
+                </Button>
+                <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-faint">
+                  <Icon.Alert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  The AI only uses facts from your brief and location profile. It never invents local events, statistics, businesses or prices.
+                </p>
+              </div>
             </Card>
+
             {variant && (
-              <Card className="border-blue-200 bg-blue-50/50">
-                <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">Generated draft</p>
-                <p className="mt-2 whitespace-pre-wrap text-sm text-slate-800">{variant.caption}</p>
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {(variant.hashtags ?? []).map((t) => (
-                    <span key={t} className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">
-                      {t}
-                    </span>
-                  ))}
+              <Card>
+                <CardHeader
+                  title="Generated draft"
+                  actions={
+                    variant.content_id ? (
+                      <a href="/workspace/approvals" className="text-xs font-medium text-primary hover:underline">
+                        Open approvals →
+                      </a>
+                    ) : undefined
+                  }
+                />
+                <div className="p-5">
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-fg">{variant.caption}</p>
+                  {variant.hashtags && variant.hashtags.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {variant.hashtags.map((t) => (
+                        <Badge key={t} tone="neutral">{t}</Badge>
+                      ))}
+                    </div>
+                  )}
+                  {variant.qc?.ok === false && variant.qc.findings && (
+                    <div className="mt-3 rounded-lg border border-warning/30 bg-warningsoft px-3 py-2.5 text-xs text-warning">
+                      <span className="font-medium">QC:</span> {variant.qc.findings.join("; ")}
+                    </div>
+                  )}
                 </div>
-                {variant.qc?.ok === false && variant.qc.findings && (
-                  <p className="mt-2 rounded bg-amber-50 p-2 text-xs text-amber-800">
-                    QC: {variant.qc.findings.join("; ")}
-                  </p>
-                )}
-                {variant.content_id && (
-                  <a href="/workspace/approvals" className="mt-3 inline-block text-xs text-blue-600 underline">
-                    Open approvals to submit →
-                  </a>
-                )}
               </Card>
             )}
           </div>

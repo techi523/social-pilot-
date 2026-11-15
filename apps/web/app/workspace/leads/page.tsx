@@ -20,11 +20,11 @@ type Lead = {
 
 const STATUSES = ["new", "contacted", "qualified", "won", "lost"];
 const STATUS_COLORS: Record<string, string> = {
-  new: "bg-blue-100 text-blue-700",
-  contacted: "bg-amber-100 text-amber-800",
+  new: "bg-primary/15 text-primary",
+  contacted: "bg-warningsoft text-warning",
   qualified: "bg-violet-100 text-violet-700",
-  won: "bg-emerald-100 text-emerald-700",
-  lost: "bg-slate-100 text-slate-500",
+  won: "bg-successsoft text-success",
+  lost: "bg-surface2 text-muted",
 };
 
 export default function LocalLeadsPage() {
@@ -83,8 +83,8 @@ export default function LocalLeadsPage() {
 
   const counts: Record<string, number> = {};
   for (const s of STATUSES) counts[s] = leads.filter((l) => l.status === s).length;
-  const input = "w-full rounded-md border border-slate-300 px-3 py-2 text-sm";
-  const labelCls = "text-xs font-semibold uppercase tracking-wide text-slate-500";
+  const input = "w-full rounded-md border border-line px-3 py-2 text-sm";
+  const labelCls = "text-xs font-semibold uppercase tracking-wide text-muted";
 
   return (
     <Page
@@ -139,7 +139,7 @@ export default function LocalLeadsPage() {
               <input className={input} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
             </div>
           </div>
-          <button onClick={create} disabled={busy || !form.name} className="mt-3 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-40">
+          <button onClick={create} disabled={busy || !form.name} className="mt-3 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-strong disabled:opacity-40">
             Save lead
           </button>
         </Card>
@@ -147,7 +147,7 @@ export default function LocalLeadsPage() {
       {!loaded && <Spinner />}
       {loaded && leads.length === 0 && (
         <Card>
-          <p className="text-sm text-slate-600">No leads tracked yet. Add enquiries from messages, calls or forms.</p>
+          <p className="text-sm text-muted">No leads tracked yet. Add enquiries from messages, calls or forms.</p>
         </Card>
       )}
       <div className="space-y-2">
@@ -155,12 +155,12 @@ export default function LocalLeadsPage() {
           <Card key={l.id}>
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-medium text-slate-900">{l.name}</p>
-                <p className="text-xs text-slate-500">
+                <p className="font-medium text-fg">{l.name}</p>
+                <p className="text-xs text-muted">
                   {[l.phone, l.email].filter(Boolean).join(" · ") || "no contact info"} · {l.location_label ?? "—"} ·{" "}
                   {l.source} · {new Date(l.created_at).toLocaleDateString()}
                 </p>
-                {l.message && <p className="mt-1 text-xs text-slate-600">{l.message}</p>}
+                {l.message && <p className="mt-1 text-xs text-muted">{l.message}</p>}
               </div>
               <div className="flex items-center gap-1">
                 {STATUSES.map((s) => (
@@ -168,7 +168,7 @@ export default function LocalLeadsPage() {
                     key={s}
                     onClick={() => setStatus(l, s)}
                     className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                      l.status === s ? STATUS_COLORS[s] : "bg-slate-50 text-slate-400 hover:bg-slate-100"
+                      l.status === s ? STATUS_COLORS[s] : "bg-bg text-faint hover:bg-surface2"
                     }`}
                   >
                     {s}

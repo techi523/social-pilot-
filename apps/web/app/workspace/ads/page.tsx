@@ -131,8 +131,8 @@ export default function AdsManagerPage() {
     setBusy(false);
   }
 
-  const input = "w-full rounded-md border border-slate-300 px-3 py-2 text-sm";
-  const labelCls = "text-xs font-semibold uppercase tracking-wide text-slate-500";
+  const input = "w-full rounded-md border border-line px-3 py-2 text-sm";
+  const labelCls = "text-xs font-semibold uppercase tracking-wide text-muted";
 
   return (
     <Page
@@ -140,7 +140,7 @@ export default function AdsManagerPage() {
       title="Meta Ads Manager"
       actions={
         <>
-          <button onClick={pauseAll} className="rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">
+          <button onClick={pauseAll} className="rounded-md border border-danger/30 px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10">
             Pause all spending
           </button>
           <button
@@ -153,13 +153,13 @@ export default function AdsManagerPage() {
       }
     >
       <ErrorNote message={error} />
-      {notice && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{notice}</div>}
+      {notice && <div className="mb-3 rounded-md border border-success/30 bg-successsoft px-4 py-3 text-sm text-success">{notice}</div>}
       {!loaded && <Spinner />}
 
       {status && (
         <div
           className={`mb-4 rounded-xl border px-4 py-3 text-sm ${
-            status.client_available ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-amber-300 bg-amber-50 text-amber-900"
+            status.client_available ? "border-success/30 bg-successsoft text-success" : "border-warning/30 bg-warningsoft text-warning"
           }`}
         >
           <b>Meta Ads:</b> {status.explanation}
@@ -178,18 +178,18 @@ export default function AdsManagerPage() {
           <p className={labelCls}>Connect an advertising account</p>
           <div className="mt-2 flex gap-2">
             <input className={input} placeholder="act id, e.g. 1234567890" value={accountExternalId} onChange={(e) => setAccountExternalId(e.target.value)} />
-            <button onClick={connectAccount} disabled={busy || !accountExternalId} className="whitespace-nowrap rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-40">
+            <button onClick={connectAccount} disabled={busy || !accountExternalId} className="whitespace-nowrap rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-strong disabled:opacity-40">
               Connect
             </button>
           </div>
           <div className="mt-3 space-y-2">
             {accounts.map((a) => (
-              <div key={a.id} className="flex items-center justify-between rounded-md border border-slate-200 px-3 py-2 text-sm">
-                <span className="font-medium text-slate-800">{a.name || a.external_account_id}</span>
-                <span className="text-xs text-slate-500">{a.currency} · {a.status}</span>
+              <div key={a.id} className="flex items-center justify-between rounded-md border border-line px-3 py-2 text-sm">
+                <span className="font-medium text-fg">{a.name || a.external_account_id}</span>
+                <span className="text-xs text-muted">{a.currency} · {a.status}</span>
               </div>
             ))}
-            {accounts.length === 0 && <p className="text-sm text-slate-500">No advertising accounts connected.</p>}
+            {accounts.length === 0 && <p className="text-sm text-muted">No advertising accounts connected.</p>}
           </div>
         </Card>
 
@@ -216,10 +216,10 @@ export default function AdsManagerPage() {
               <input className={input} placeholder="Location label (e.g. Elburgon)" value={form.location_label} onChange={(e) => setForm({ ...form, location_label: e.target.value })} />
               <input type="number" className={input} placeholder="Radius km" value={form.radius_km} onChange={(e) => setForm({ ...form, radius_km: Number(e.target.value) })} />
             </div>
-            <button onClick={createCampaign} disabled={busy || !form.name || !form.account_id || !form.location_label} className="mt-3 w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-40">
+            <button onClick={createCampaign} disabled={busy || !form.name || !form.account_id || !form.location_label} className="mt-3 w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-strong disabled:opacity-40">
               Save draft (nothing is spent)
             </button>
-            <p className="mt-2 text-[11px] text-slate-400">
+            <p className="mt-2 text-[11px] text-faint">
               Launch requires: submit for approval → confirm the exact budget → approve → launch. No money is
               ever spent without those explicit steps.
             </p>
@@ -227,10 +227,10 @@ export default function AdsManagerPage() {
         )}
       </div>
 
-      <h2 className="mb-2 mt-8 font-semibold text-slate-900">Campaigns</h2>
+      <h2 className="mb-2 mt-8 font-semibold text-fg">Campaigns</h2>
       {campaigns.length === 0 && (
         <Card>
-          <p className="text-sm text-slate-600">No ad campaign drafts yet.</p>
+          <p className="text-sm text-muted">No ad campaign drafts yet.</p>
         </Card>
       )}
       <div className="space-y-3">
@@ -239,59 +239,59 @@ export default function AdsManagerPage() {
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="font-semibold text-slate-900">{c.name}</p>
+                  <p className="font-semibold text-fg">{c.name}</p>
                   <StatusPill value={c.status} />
-                  {c.budget_confirmed && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">budget confirmed</span>}
+                  {c.budget_confirmed && <span className="rounded-full bg-successsoft px-2 py-0.5 text-[10px] font-semibold text-success">budget confirmed</span>}
                 </div>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted">
                   {c.objective.replace(/_/g, " ")} · <Money minor={c.budget_minor} currency={c.currency} /> {c.budget_mode} ·{" "}
                   {c.locations.map((l) => `${l.label}${l.radius_km ? ` (${l.radius_km} km)` : ""}`).join(", ")}
                 </p>
-                {c.launch_error && <p className="mt-1 text-xs text-red-600">{c.launch_error}</p>}
+                {c.launch_error && <p className="mt-1 text-xs text-danger">{c.launch_error}</p>}
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2">
                 {c.status === "draft" && (
-                  <button onClick={() => act(c.id, "submit-approval")} disabled={busy} className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-40">
+                  <button onClick={() => act(c.id, "submit-approval")} disabled={busy} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-strong disabled:opacity-40">
                     Submit for approval
                   </button>
                 )}
                 {c.status === "pending_approval" && !c.budget_confirmed && (
-                  <button onClick={() => act(c.id, "confirm-budget", { budget_minor: c.budget_minor })} disabled={busy} className="rounded-md border border-emerald-400 px-3 py-1.5 text-xs text-emerald-700 hover:bg-emerald-50 disabled:opacity-40">
+                  <button onClick={() => act(c.id, "confirm-budget", { budget_minor: c.budget_minor })} disabled={busy} className="rounded-md border border-success/40 px-3 py-1.5 text-xs text-success hover:bg-success/10 disabled:opacity-40">
                     Confirm budget
                   </button>
                 )}
                 {c.status === "pending_approval" && c.budget_confirmed && (
-                  <button onClick={() => act(c.id, "approve")} disabled={busy} className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-40">
+                  <button onClick={() => act(c.id, "approve")} disabled={busy} className="rounded-md bg-success px-3 py-1.5 text-xs font-medium text-white hover:bg-success/80 disabled:opacity-40">
                     Approve
                   </button>
                 )}
                 {c.status === "approved" && (
-                  <button onClick={() => act(c.id, "launch")} disabled={busy} className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-40">
+                  <button onClick={() => act(c.id, "launch")} disabled={busy} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-strong disabled:opacity-40">
                     Launch
                   </button>
                 )}
                 {c.status === "active" && (
                   <>
-                    <button onClick={() => act(c.id, "pause")} disabled={busy} className="rounded-md border border-amber-400 px-3 py-1.5 text-xs text-amber-700 hover:bg-amber-50 disabled:opacity-40">
+                    <button onClick={() => act(c.id, "pause")} disabled={busy} className="rounded-md border border-warning/40 px-3 py-1.5 text-xs text-warning hover:bg-warning/10 disabled:opacity-40">
                       Pause
                     </button>
-                    <button onClick={() => loadInsights(c)} disabled={busy} className="rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 disabled:opacity-40">
+                    <button onClick={() => loadInsights(c)} disabled={busy} className="rounded-md border border-line px-3 py-1.5 text-xs text-muted hover:bg-surface2 disabled:opacity-40">
                       Insights
                     </button>
                   </>
                 )}
                 {c.status === "paused" && (
                   <>
-                    <button onClick={() => act(c.id, "resume")} disabled={busy} className="rounded-md border border-emerald-400 px-3 py-1.5 text-xs text-emerald-700 hover:bg-emerald-50 disabled:opacity-40">
+                    <button onClick={() => act(c.id, "resume")} disabled={busy} className="rounded-md border border-success/40 px-3 py-1.5 text-xs text-success hover:bg-success/10 disabled:opacity-40">
                       Resume
                     </button>
-                    <button onClick={() => loadInsights(c)} disabled={busy} className="rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 disabled:opacity-40">
+                    <button onClick={() => loadInsights(c)} disabled={busy} className="rounded-md border border-line px-3 py-1.5 text-xs text-muted hover:bg-surface2 disabled:opacity-40">
                       Insights
                     </button>
                   </>
                 )}
                 {(c.status === "active" || c.status === "paused" || c.status === "approved") && (
-                  <button onClick={() => act(c.id, "stop")} disabled={busy} className="rounded-md border border-red-300 px-3 py-1.5 text-xs text-red-700 hover:bg-red-50 disabled:opacity-40">
+                  <button onClick={() => act(c.id, "stop")} disabled={busy} className="rounded-md border border-danger/30 px-3 py-1.5 text-xs text-danger hover:bg-danger/10 disabled:opacity-40">
                     Stop
                   </button>
                 )}
@@ -303,11 +303,11 @@ export default function AdsManagerPage() {
 
       {insights && (
         <Card className="mt-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Campaign insights</p>
-          <p className="mt-1 text-xs text-slate-500">{insights.note}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Campaign insights</p>
+          <p className="mt-1 text-xs text-muted">{insights.note}</p>
           <table className="mt-2 w-full text-left text-xs">
             <thead>
-              <tr className="text-slate-500">
+              <tr className="text-muted">
                 <th className="py-1">Location</th>
                 <th>Source</th>
                 <th>Reach</th>
@@ -317,8 +317,8 @@ export default function AdsManagerPage() {
             </thead>
             <tbody>
               {insights.items.map((row, i) => (
-                <tr key={i} className="border-t border-slate-100">
-                  <td className="py-1 font-medium text-slate-800">{row.location}</td>
+                <tr key={i} className="border-t border-line">
+                  <td className="py-1 font-medium text-fg">{row.location}</td>
                   <td><SourceBadge source={row.source} /></td>
                   <td>{row.reach ?? "—"}</td>
                   <td>{row.clicks ?? "—"}</td>

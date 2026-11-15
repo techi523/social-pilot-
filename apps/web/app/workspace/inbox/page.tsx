@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api, ApiError, formatDateTime } from "../../../lib/api";
-import { Card, ErrorNote, Spinner, StatusPill } from "../../../lib/ui";
+import { api, ApiError, formatRelative } from "../../../lib/api";
+import { Badge, Button, Card, CardHeader, EmptyState, ErrorNote, LoadingBlock, StatusPill, Textarea, toast } from "../../../lib/ui";
+import { Icon } from "../../../lib/icons";
 import { Page } from "../../../lib/page";
 
 type Conv = {
@@ -26,7 +27,6 @@ export default function InboxPage() {
   const [open, setOpen] = useState<Conv | null>(null);
   const [messages, setMessages] = useState<Msg[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -59,12 +59,11 @@ export default function InboxPage() {
 
   async function suggest(messageId: string) {
     setBusy(true);
-    setNotice(null);
     try {
       await api(`/inbox/messages/${messageId}/suggest-reply`, { method: "POST", body: {} });
-      setNotice("Suggested reply created as pending-approval content (AI review required).");
+      toast("Suggested reply created as pending-approval content (AI review required)");
     } catch (e) {
-      setError(e instanceof ApiError ? e.detail : "Suggestion failed");
+      toast(e instanceof ApiError ? e.detail : "Suggestion failed", "error");
     }
     setBusy(false);
   }
@@ -72,17 +71,16 @@ export default function InboxPage() {
   async function sendReply(messageId: string) {
     if (!replyText.trim()) return;
     setBusy(true);
-    setError(null);
     try {
       await api(`/inbox/messages/${messageId}/reply`, {
         method: "POST",
         body: { message_text: replyText.trim() },
       });
-      setNotice("Reply sent.");
+      toast("Reply sent");
       setReplyText("");
       if (open) await openConv(open);
     } catch (e) {
-      setError(e instanceof ApiError ? e.detail : "Reply failed");
+      toast(e instanceof ApiError ? e.detail : "Reply failed", "error");
     }
     setBusy(false);
   }
@@ -90,115 +88,125 @@ export default function InboxPage() {
   const lastIncoming = messages?.find((m) => m.direction !== "outgoing");
 
   return (
-    <Page active="inbox" title="Inbox">
+    <Page active="inbox" title="Inbox" subtitle="Facebook Page conversations with AI-classified, attention-flagged messages">
       <ErrorNote message={error} />
-      {notice && (
-        <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          {notice}
-        </div>
-      )}
-      <div className="grid grid-cols-3 gap-6">
-        <div className="col-span-1">
-          <h2 className="mb-2 font-semibold text-slate-900">Conversations</h2>
-          {!convs && !error && <Spinner />}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[19rem_1fr]">
+        {/* Conversation list */}
+        <Card className="h-fit">
+          <CardHeader title="Conversations" actions={<Badge tone="neutral">{convs?.length ?? 0}</Badge>} />
+          {!convs && !error && <LoadingBlock rows={3} />}
           {convs !== null && convs.length === 0 && (
-            <Card>
-              <p className="text-sm text-slate-600">
-                No conversations yet. They appear once Facebook webhook events arrive (requires
-                connected pages and configured Meta credentials).
-              </p>
-            </Card>
+            <EmptyState
+              icon={<Icon.Inbox className="h-5 w-5" />}
+              title="No conversations yet"
+              description="They appear once Facebook webhook events arrive (requires connected pages and configured Meta credentials)."
+            />
           )}
-          <div className="space-y-2">
-            {convs?.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => openConv(c)}
-                className={`w-full rounded-lg border p-3 text-left text-sm ${
-                  open?.id === c.id
-                    ? "border-slate-900 bg-white"
-                    : "border-slate-200 bg-white hover:bg-slate-50"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-medium text-slate-900">
-                    {c.subject_customer ?? "Conversation"}
-                  </span>
-                  <StatusPill value={c.status} />
-                </div>
-                <p className="mt-1 text-xs text-slate-500">{formatDateTime(c.last_message_at)}</p>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="col-span-2">
-          {!open && <Card>Select a conversation to view messages.</Card>}
-          {open && (
-            <Card>
-              <h2 className="font-semibold text-slate-900">
-                {open.subject_customer ?? "Conversation"}
-              </h2>
-              {!messages && <Spinner />}
-              {messages !== null && messages.length === 0 && (
-                <p className="mt-2 text-sm text-slate-500">No messages.</p>
-              )}
-              <div className="mt-3 space-y-3">
-                {messages?.map((m) => (
-                  <div
-                    key={m.id}
-                    className={`rounded-lg border p-3 text-sm ${
-                      m.direction === "outgoing"
-                        ? "border-emerald-200 bg-emerald-50"
-                        : m.needs_attention
-                        ? "border-amber-200 bg-amber-50"
-                        : "border-slate-200 bg-white"
+          {convs !== null && convs.length > 0 && (
+            <ul className="max-h-[28rem] divide-y divide-line overflow-y-auto">
+              {convs.map((c) => (
+                <li key={c.id}>
+                  <button
+                    onClick={() => openConv(c)}
+                    className={`w-full px-4 py-3 text-left text-sm transition-colors ${
+                      open?.id === c.id ? "bg-primarysoft/60" : "hover:bg-surface2"
                     }`}
                   >
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span>{m.direction === "outgoing" ? "Us" : String((m.classification as Record<string, unknown> | null)?.category ?? "Customer")}</span>
-                      <span>{formatDateTime(m.created_at)}</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate font-medium text-fg">
+                        {c.subject_customer ?? "Conversation"}
+                      </span>
+                      <StatusPill value={c.status} />
                     </div>
-                    <p className="mt-1 whitespace-pre-wrap text-slate-800">{m.message_text}</p>
-                    {m.classification && (
-                      <p className="mt-1 text-xs text-slate-500">
-                        classification: {JSON.stringify(m.classification)}
-                      </p>
-                    )}
-                    {m.direction !== "outgoing" && (                      <div className="mt-2 flex gap-2">
-                        <button
-                          onClick={() => suggest(m.id)}
-                          disabled={busy}
-                          className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40"
-                        >
-                          Suggest AI reply
-                        </button>
-                        <button
-                          onClick={() => sendReply(m.id)}
-                          disabled={busy || !replyText.trim()}
-                          className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-40"
-                        >
-                          Reply
-                        </button>
+                    <p className="mt-0.5 text-[11px] text-faint">{formatRelative(c.last_message_at)}</p>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        {/* Thread */}
+        <Card className="h-fit">
+          {!open ? (
+            <EmptyState icon={<Icon.Inbox className="h-5 w-5" />} title="Select a conversation" description="Pick a conversation on the left to view the full thread." />
+          ) : (
+            <>
+              <CardHeader
+                title={open.subject_customer ?? "Conversation"}
+                actions={<StatusPill value={open.status} />}
+              />
+              {!messages && <LoadingBlock rows={3} />}
+              {messages !== null && messages.length === 0 && (
+                <EmptyState icon={<Icon.Inbox className="h-5 w-5" />} title="No messages" />
+              )}
+              {messages && messages.length > 0 && (
+                <div className="space-y-3 p-5">
+                  {messages.map((m) => {
+                    const category = (m.classification as Record<string, unknown> | null)?.category;
+                    return (
+                      <div
+                        key={m.id}
+                        className={`rounded-lg border p-3.5 text-sm ${
+                          m.direction === "outgoing"
+                            ? "border-success/25 bg-successsoft/60"
+                            : m.needs_attention
+                            ? "border-warning/25 bg-warningsoft/60"
+                            : "border-line bg-surface"
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted">
+                          <span className={`font-semibold ${m.direction === "outgoing" ? "text-success" : "text-fg"}`}>
+                            {m.direction === "outgoing" ? "Us" : (category ? String(category) : "Customer")}
+                          </span>
+                          {m.needs_attention && <Badge tone="warning">needs attention</Badge>}
+                          <span className="ml-auto text-faint">{formatRelative(m.created_at)}</span>
+                        </div>
+                        <p className="mt-1.5 whitespace-pre-wrap leading-relaxed text-fg">{m.message_text}</p>
+                        {m.classification && (
+                          <p className="mt-1 truncate font-mono text-[10px] text-faint">
+                            {JSON.stringify(m.classification)}
+                          </p>
+                        )}
+                        {m.direction !== "outgoing" && (
+                          <div className="mt-2.5 flex flex-wrap gap-1.5">
+                            <Button variant="secondary" size="sm" disabled={busy} onClick={() => suggest(m.id)}>
+                              <Icon.Sparkles className="h-3.5 w-3.5" />
+                              Suggest AI reply
+                            </Button>
+                            <Button size="sm" disabled={busy || !replyText.trim()} onClick={() => sendReply(m.id)}>
+                              <Icon.Send className="h-3.5 w-3.5" />
+                              Reply
+                            </Button>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-              {lastIncoming && (
-                <div className="mt-4">
-                  <textarea
-                    rows={3}
-                    placeholder="Write a reply (sent via the Facebook Page API)…"
-                    value={replyText}
-                    onChange={(e) => setReplyText(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-                  />
+                    );
+                  })}
+                  {lastIncoming && (
+                    <div className="flex items-end gap-2 border-t border-line pt-3.5">
+                      <Textarea
+                        rows={2}
+                        placeholder="Write a reply (sent via the Facebook Page API)…"
+                        value={replyText}
+                        onChange={(e) => setReplyText(e.target.value)}
+                        className="flex-1"
+                      />
+                      <Button
+                        size="sm"
+                        disabled={busy || !replyText.trim() || !lastIncoming}
+                        onClick={() => sendReply(lastIncoming.id)}
+                      >
+                        <Icon.Send className="h-3.5 w-3.5" />
+                        Send
+                      </Button>
+                    </div>
+                  )}
                 </div>
               )}
-            </Card>
+            </>
           )}
-        </div>
+        </Card>
       </div>
     </Page>
   );

@@ -12,28 +12,28 @@ export function StatCard({
   sub?: string | null;
 }) {
   const accents: Record<string, string> = {
-    slate: "from-slate-50 to-white border-slate-200",
-    blue: "from-blue-50 to-white border-blue-200",
-    emerald: "from-emerald-50 to-white border-emerald-200",
-    amber: "from-amber-50 to-white border-amber-200",
+    slate: "from-slate-50 to-white border-line",
+    blue: "from-blue-50 to-white border-primary/20",
+    emerald: "from-emerald-50 to-white border-success/20",
+    amber: "from-amber-50 to-white border-warning/20",
     violet: "from-violet-50 to-white border-violet-200",
   };
   return (
     <div className={`rounded-xl border bg-gradient-to-b p-4 shadow-sm ${accents[accent]}`}>
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
-      {sub && <p className="mt-0.5 text-xs text-slate-500">{sub}</p>}
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">{label}</p>
+      <p className="mt-1 text-2xl font-bold text-fg">{value}</p>
+      {sub && <p className="mt-0.5 text-xs text-muted">{sub}</p>}
     </div>
   );
 }
 
 export function SourceBadge({ source }: { source: string }) {
   const map: Record<string, string> = {
-    verified: "bg-emerald-100 text-emerald-800",
+    verified: "bg-successsoft text-success",
     aggregated: "bg-sky-100 text-sky-800",
-    estimate: "bg-amber-100 text-amber-800",
-    user_entered: "bg-slate-100 text-slate-700",
-    unavailable: "bg-slate-100 text-slate-500",
+    estimate: "bg-warningsoft text-warning",
+    user_entered: "bg-surface2 text-muted",
+    unavailable: "bg-surface2 text-muted",
   };
   return (
     <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${map[source] ?? map.unavailable}`}>
@@ -62,8 +62,8 @@ export function AreaMap({
   const cx = 160;
   const cy = 130;
   return (
-    <div className="rounded-xl border border-slate-200 bg-gradient-to-b from-blue-50 to-white p-4">
-      <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-slate-500">
+    <div className="rounded-xl border border-line bg-gradient-to-b from-blue-50 to-white p-4">
+      <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-muted">
         Service area map (schematic)
       </p>
       <svg viewBox="0 0 340 260" className="h-56 w-full">
@@ -109,7 +109,7 @@ export function AreaMap({
           </text>
         )}
       </svg>
-      <p className="mt-1 text-[11px] text-slate-400">
+      <p className="mt-1 text-[11px] text-faint">
         Circle size reflects the target radius you configured per location. This is a schematic of your own
         service areas — no personal location data is used.
       </p>

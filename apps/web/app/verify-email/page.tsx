@@ -27,14 +27,14 @@ export default function VerifyEmailPage() {
 
   return (
     <main className="mx-auto max-w-sm px-6 py-24 text-center">
-      {state === "working" && <p className="text-sm text-slate-600">Verifying…</p>}
+      {state === "working" && <p className="text-sm text-muted">Verifying…</p>}
       {state === "ok" && (
         <>
-          <h1 className="text-2xl font-bold text-emerald-700">Email verified</h1>
-          <p className="mt-2 text-sm text-slate-600">You can log in now.</p>
+          <h1 className="text-2xl font-bold text-success">Email verified</h1>
+          <p className="mt-2 text-sm text-muted">You can log in now.</p>
           <a
             href="/login"
-            className="mt-4 inline-block rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+            className="mt-4 inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white"
           >
             Go to login
           </a>
@@ -42,8 +42,8 @@ export default function VerifyEmailPage() {
       )}
       {state === "error" && (
         <>
-          <h1 className="text-2xl font-bold text-red-700">Verification failed</h1>
-          <p className="mt-2 text-sm text-slate-600">{detail}</p>
+          <h1 className="text-2xl font-bold text-danger">Verification failed</h1>
+          <p className="mt-2 text-sm text-muted">{detail}</p>
         </>
       )}
     </main>

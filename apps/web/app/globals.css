@@ -1,3 +1,130 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ============================================================
+   SocialPilot AI design tokens
+   Semantic CSS variables flipped by the .dark class on <html>.
+   Referenced from tailwind.config.ts so every utility (bg-surface,
+   text-fg, border-line, ...) follows the active theme automatically.
+   ============================================================ */
+:root {
+  --sp-bg: 248 250 252;        /* page background: cool grey */
+  --sp-surface: 255 255 255;   /* cards */
+  --sp-surface2: 241 245 249;  /* hovers, subtle fills */
+  --sp-line: 226 232 240;      /* borders */
+  --sp-fg: 15 23 42;           /* charcoal text */
+  --sp-muted: 100 116 139;     /* secondary text */
+  --sp-faint: 148 163 184;     /* tertiary text/icons */
+  --sp-primary: 79 70 229;     /* deep indigo */
+  --sp-primary-strong: 67 56 202;
+  --sp-primary-soft: 238 242 255;
+  --sp-primary-fg: 255 255 255;
+  --sp-ring: 99 102 241;
+  --sp-success: 5 150 105;
+  --sp-success-soft: 236 253 245;
+  --sp-warning: 217 119 6;
+  --sp-warning-soft: 255 251 235;
+  --sp-danger: 225 29 72;
+  --sp-danger-soft: 255 241 242;
+  --sp-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+  --sp-card-shadow: 0 1px 3px 0 rgb(15 23 42 / 0.06), 0 1px 2px -1px rgb(15 23 42 / 0.06);
+}
+
+.dark {
+  --sp-bg: 9 11 17;
+  --sp-surface: 17 20 28;
+  --sp-surface2: 26 30 41;
+  --sp-line: 39 44 58;
+  --sp-fg: 237 240 246;
+  --sp-muted: 148 158 176;
+  --sp-faint: 100 110 130;
+  --sp-primary: 129 140 248;
+  --sp-primary-strong: 99 102 241;
+  --sp-primary-soft: 30 27 75;
+  --sp-primary-fg: 255 255 255;
+  --sp-ring: 129 140 248;
+  --sp-success: 52 211 153;
+  --sp-success-soft: 6 39 34;
+  --sp-warning: 251 191 36;
+  --sp-warning-soft: 42 32 6;
+  --sp-danger: 251 113 133;
+  --sp-danger-soft: 51 15 22;
+  --sp-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --sp-card-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.45), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: rgb(var(--sp-bg));
+  color: rgb(var(--sp-fg));
+}
+
+/* Consistent focus ring for keyboard users */
+*:focus-visible {
+  outline: 2px solid rgb(var(--sp-ring));
+  outline-offset: 1px;
+}
+
+/* Subtle scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--sp-faint) / 0.5) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Skeleton shimmer */
+@keyframes sp-shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.sp-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--sp-surface2)) 25%,
+    rgb(var(--sp-line) / 0.6) 50%,
+    rgb(var(--sp-surface2)) 75%
+  );
+  background-size: 800px 100%;
+  animation: sp-shimmer 1.4s ease infinite;
+}
+
+/* Toast slide-in */
+@keyframes sp-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sp-toast {
+  animation: sp-toast-in 0.18s ease-out;
+}
+
+/* Modal backdrop + dialog */
+@keyframes sp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sp-pop-in {
+  from { opacity: 0; transform: scale(0.97) translateY(4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.sp-backdrop {
+  animation: sp-fade-in 0.15s ease-out;
+}
+.sp-dialog {
+  animation: sp-pop-in 0.18s ease-out;
+}

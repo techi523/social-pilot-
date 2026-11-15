@@ -114,8 +114,8 @@ export default function LocationProfilesPage() {
   }
 
   const input =
-    "w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none";
-  const labelCls = "text-xs font-semibold uppercase tracking-wide text-slate-500";
+    "w-full rounded-md border border-line px-3 py-2 text-sm focus:border-primary focus:outline-none";
+  const labelCls = "text-xs font-semibold uppercase tracking-wide text-muted";
 
   return (
     <Page
@@ -199,14 +199,14 @@ export default function LocationProfilesPage() {
             </div>
           </div>
           <div className="mt-3 flex items-center gap-4">
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex items-center gap-2 text-sm text-muted">
               <input type="checkbox" checked={form.is_default} onChange={(e) => setForm({ ...form, is_default: e.target.checked })} />
               Make default profile
             </label>
             <button
               onClick={create}
               disabled={busy || !form.name}
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-40"
+              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-strong disabled:opacity-40"
             >
               Save location
             </button>
@@ -217,7 +217,7 @@ export default function LocationProfilesPage() {
       {!loaded && <Spinner />}
       {loaded && profiles.length === 0 && (
         <Card>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             No location profiles yet. Create one to unlock hyperlocal targeting — e.g. Elburgon as
             primary with Molo, Njoro and Nakuru as secondary service areas.
           </p>
@@ -225,39 +225,39 @@ export default function LocationProfilesPage() {
       )}
       <div className="grid grid-cols-2 gap-4">
         {profiles.map((p) => (
-          <Card key={p.id} className={p.is_default ? "border-blue-300 ring-1 ring-blue-200" : ""}>
+          <Card key={p.id} className={p.is_default ? "border-primary/30 ring-1 ring-ringc/30" : ""}>
             <div className="flex items-start justify-between">
               <div>
-                <p className="font-semibold text-slate-900">
+                <p className="font-semibold text-fg">
                   {p.name}
                   {p.is_default && (
-                    <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-blue-700">
+                    <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-primary">
                       default
                     </span>
                   )}
                 </p>
-                <p className="mt-0.5 text-sm text-slate-600">{p.label}</p>
-                <p className="mt-2 text-xs text-slate-500">
+                <p className="mt-0.5 text-sm text-muted">{p.label}</p>
+                <p className="mt-2 text-xs text-muted">
                   {p.radius_km ? `Radius ${p.radius_km} km · ` : ""}
                   {(p.languages ?? []).join(", ") || "en"}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted">
                   Primary: {p.primary_service_area ?? p.town ?? "—"}
                   {(p.secondary_service_areas ?? []).length > 0 && (
                     <> · Secondary: {(p.secondary_service_areas ?? []).join(", ")}</>
                   )}
                 </p>
                 {(p.excluded_areas ?? []).length > 0 && (
-                  <p className="mt-1 text-xs text-red-500">Excluded: {(p.excluded_areas ?? []).join(", ")}</p>
+                  <p className="mt-1 text-xs text-danger">Excluded: {(p.excluded_areas ?? []).join(", ")}</p>
                 )}
               </div>
               <div className="flex flex-col items-end gap-2">
                 {!p.is_default && (
-                  <button onClick={() => makeDefault(p)} className="text-xs text-blue-600 underline hover:text-blue-800">
+                  <button onClick={() => makeDefault(p)} className="text-xs text-primary underline hover:text-primary">
                     Set default
                   </button>
                 )}
-                <button onClick={() => remove(p)} className="text-xs text-red-600 underline hover:text-red-800">
+                <button onClick={() => remove(p)} className="text-xs text-danger underline hover:text-danger">
                   Delete
                 </button>
               </div>

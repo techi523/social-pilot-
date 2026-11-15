@@ -5,11 +5,11 @@ export default function Home() {
     <main>
       <section className="bg-gradient-to-br from-blue-700 via-indigo-700 to-violet-700 px-6 py-24 text-white">
         <div className="mx-auto max-w-4xl">
-          <p className="text-xs font-semibold uppercase tracking-widest text-blue-200">
+          <p className="text-xs font-semibold uppercase tracking-widest text-white">
             Facebook-first · Hyperlocal marketing
           </p>
           <h1 className="mt-2 text-5xl font-bold tracking-tight">SocialPilot AI</h1>
-          <p className="mt-4 max-w-2xl text-lg text-blue-100">
+          <p className="mt-4 max-w-2xl text-lg text-white">
             Reach the people in the towns and neighbourhoods you serve. AI content, human-approved
             publishing, locally targeted Meta ads and evidence-based growth — for businesses built
             on a local market, not a global one.
@@ -37,23 +37,23 @@ export default function Home() {
               d: "Geographic performance labelled verified / aggregated / user-entered. No fabricated audience data, ever.",
             },
           ].map((f) => (
-            <li key={f.t} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="font-semibold text-slate-900">{f.t}</p>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{f.d}</p>
+            <li key={f.t} className="rounded-xl border border-line bg-surface p-5 shadow-sm">
+              <p className="font-semibold text-fg">{f.t}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{f.d}</p>
             </li>
           ))}
         </ul>
-        <div className="mt-10 grid grid-cols-3 gap-4 text-sm text-slate-600">
-          <div className="rounded-lg border border-slate-200 p-4">
-            <b className="text-slate-900">Content Studio</b> — AI copy with deterministic QC and an
+        <div className="mt-10 grid grid-cols-3 gap-4 text-sm text-muted">
+          <div className="rounded-lg border border-line p-4">
+            <b className="text-fg">Content Studio</b> — AI copy with deterministic QC and an
             approvals queue.
           </div>
-          <div className="rounded-lg border border-slate-200 p-4">
-            <b className="text-slate-900">Publishing engine</b> — timezone-aware scheduling, idempotent
+          <div className="rounded-lg border border-line p-4">
+            <b className="text-fg">Publishing engine</b> — timezone-aware scheduling, idempotent
             Facebook posting workers.
           </div>
-          <div className="rounded-lg border border-slate-200 p-4">
-            <b className="text-slate-900">Inbox & leads</b> — community triage with suggested replies and
+          <div className="rounded-lg border border-line p-4">
+            <b className="text-fg">Inbox & leads</b> — community triage with suggested replies and
             local lead tracking.
           </div>
         </div>

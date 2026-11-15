@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { ApiError, login, register } from "../../lib/api";
+import { Button, Card, Field, Input } from "../../lib/ui";
+import { Icon } from "../../lib/icons";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -26,74 +28,68 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto max-w-sm px-6 py-24">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">Create account</h1>
-      {ok ? (
-        <div className="mt-6 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          Account created. Email verification is required before login — in this deployment the
-          verification link is printed to the API server log. Fetch it with:
-          <pre className="mt-2 overflow-x-auto rounded bg-white p-2 font-mono text-xs text-slate-700">
-            docker compose logs api | Select-String &quot;verify-email&quot;
-          </pre>
-          Open the printed link (it verifies automatically), then{" "}
-          <a href="/login" className="font-medium underline">
-            log in
-          </a>
-          .
-        </div>
-      ) : (
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          <div>
-            <label className="text-sm font-medium text-slate-700">Full name</label>
-            <input
-              required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-medium text-slate-700">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-medium text-slate-700">
-              Password <span className="text-slate-400">(10+ chars, letters and numbers)</span>
-            </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-          {error && (
-            <div className="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
-              {error}
-            </div>
-          )}
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-          >
-            {busy ? "Creating…" : "Create account"}
-          </button>
-        </form>
-      )}
-      <p className="mt-4 text-sm text-slate-600">
-        Already registered?{" "}
-        <a href="/login" className="font-medium text-slate-900 underline">
-          Log in
+    <main className="flex min-h-screen items-center justify-center bg-bg px-6 py-16">
+      <div className="w-full max-w-sm">
+        <a href="/" className="mb-8 flex items-center justify-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-base font-bold text-white">
+            SP
+          </span>
+          <span className="text-lg font-semibold tracking-tight text-fg">SocialPilot AI</span>
         </a>
-      </p>
+        <Card className="p-6 shadow-card">
+          {ok ? (
+            <>
+              <h1 className="flex items-center gap-2 text-lg font-semibold text-fg">
+                <Icon.Check className="h-5 w-5 text-success" />
+                Account created
+              </h1>
+              <div className="mt-4 rounded-lg border border-success/30 bg-successsoft px-4 py-3 text-sm leading-relaxed text-success">
+                Email verification is required before login — in this deployment the verification
+                link is printed to the API server log. Fetch it with:
+                <pre className="mt-2 overflow-x-auto rounded-md bg-surface p-2 font-mono text-xs text-muted">
+                  docker compose logs api | Select-String &quot;verify-email&quot;
+                </pre>
+                Open the printed link (it verifies automatically), then{" "}
+                <a href="/login" className="font-medium underline">
+                  log in
+                </a>
+                .
+              </div>
+            </>
+          ) : (
+            <>
+              <h1 className="text-lg font-semibold text-fg">Create your account</h1>
+              <p className="mt-0.5 text-sm text-muted">Start managing your Facebook Pages in minutes.</p>
+              <form onSubmit={submit} className="mt-5 space-y-4">
+                <Field label="Full name">
+                  <Input required autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                </Field>
+                <Field label="Email">
+                  <Input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </Field>
+                <Field label="Password" hint="10+ characters, letters and numbers">
+                  <Input type="password" required autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                </Field>
+                {error && (
+                  <div role="alert" className="flex items-start gap-2 rounded-lg border border-danger/30 bg-dangersoft px-3.5 py-2.5 text-sm text-danger">
+                    <Icon.Alert className="mt-0.5 h-4 w-4 shrink-0" />
+                    {error}
+                  </div>
+                )}
+                <Button type="submit" size="lg" disabled={busy} className="w-full">
+                  {busy ? "Creating…" : "Create account"}
+                </Button>
+              </form>
+            </>
+          )}
+          <p className="mt-4 text-center text-sm text-muted">
+            Already registered?{" "}
+            <a href="/login" className="font-medium text-primary hover:underline">
+              Log in
+            </a>
+          </p>
+        </Card>
+      </div>
     </main>
   );
 }

@@ -124,7 +124,7 @@ export default function HyperlocalCampaignsPage() {
       title="Hyperlocal Campaigns"
       actions={
         <>
-          <button onClick={pauseAll} className="rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">
+          <button onClick={pauseAll} className="rounded-md border border-danger/30 px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10">
             Pause everything
           </button>
           <button
@@ -141,12 +141,12 @@ export default function HyperlocalCampaignsPage() {
         <Card className="mb-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Campaign name</p>
-              <input className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" value={name} onChange={(e) => setName(e.target.value)} placeholder="Elburgon market-day push" />
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Campaign name</p>
+              <input className="w-full rounded-md border border-line px-3 py-2 text-sm" value={name} onChange={(e) => setName(e.target.value)} placeholder="Elburgon market-day push" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Facebook Page</p>
-              <select value={pageId} onChange={(e) => setPageId(e.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Facebook Page</p>
+              <select value={pageId} onChange={(e) => setPageId(e.target.value)} className="w-full rounded-md border border-line px-3 py-2 text-sm">
                 {pages.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -155,7 +155,7 @@ export default function HyperlocalCampaignsPage() {
               </select>
             </div>
           </div>
-          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Locations</p>
+          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted">Locations</p>
           <div className="mt-1 flex flex-wrap gap-2">
             {profiles.map((p) => {
               const on = picked.find((x) => x.id === p.id);
@@ -168,7 +168,7 @@ export default function HyperlocalCampaignsPage() {
                     )
                   }
                   className={`rounded-full border px-3 py-1.5 text-sm ${
-                    on ? "border-blue-500 bg-blue-50 text-blue-700" : "border-slate-300 text-slate-600 hover:bg-slate-50"
+                    on ? "border-primary bg-primarysoft text-primary" : "border-line text-muted hover:bg-surface2"
                   }`}
                 >
                   {p.name}
@@ -177,7 +177,7 @@ export default function HyperlocalCampaignsPage() {
               );
             })}
           </div>
-          <button onClick={create} disabled={busy || !name || picked.length === 0} className="mt-3 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-40">
+          <button onClick={create} disabled={busy || !name || picked.length === 0} className="mt-3 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-strong disabled:opacity-40">
             Create campaign
           </button>
         </Card>
@@ -185,7 +185,7 @@ export default function HyperlocalCampaignsPage() {
       {!loaded && <Spinner />}
       {loaded && campaigns.length === 0 && (
         <Card>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             No hyperlocal campaigns yet. Create separate campaigns per location — different budgets,
             schedules and creatives while keeping one brand voice.
           </p>
@@ -197,36 +197,36 @@ export default function HyperlocalCampaignsPage() {
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="font-semibold text-slate-900">{c.name}</p>
+                  <p className="font-semibold text-fg">{c.name}</p>
                   <StatusPill value={c.status} />
                 </div>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted">
                   {c.locations.map((l) => `${profileName(l.location_profile_id)} (${l.role})`).join(" · ") || "no locations"}
                 </p>
               </div>
               <div className="flex gap-2">
                 <input
-                  className="w-44 rounded-md border border-slate-300 px-2 py-1.5 text-xs"
+                  className="w-44 rounded-md border border-line px-2 py-1.5 text-xs"
                   placeholder="Topic for variants"
                   value={genTopic}
                   onChange={(e) => setGenTopic(e.target.value)}
                 />
-                <button onClick={() => generateVariants(c)} disabled={busy} className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-40">
+                <button onClick={() => generateVariants(c)} disabled={busy} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-strong disabled:opacity-40">
                   Generate variants
                 </button>
                 {c.status !== "paused" && (
-                  <button onClick={() => pause(c)} className="rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100">
+                  <button onClick={() => pause(c)} className="rounded-md border border-line px-3 py-1.5 text-xs text-muted hover:bg-surface2">
                     Pause
                   </button>
                 )}
               </div>
             </div>
             {(c.variants ?? []).length > 0 && (
-              <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+              <div className="mt-3 space-y-2 border-t border-line pt-3">
                 {c.variants!.map((v) => (
-                  <div key={v.id} className="rounded-md bg-slate-50 p-2 text-xs text-slate-700">
+                  <div key={v.id} className="rounded-md bg-bg p-2 text-xs text-muted">
                     <span className="font-semibold">{v.location ?? "variant"}:</span> {v.body.slice(0, 160)}
-                    {v.duplicate_of && <span className="ml-2 rounded bg-amber-100 px-1 text-[10px] text-amber-800">duplicate of {v.duplicate_of}</span>}
+                    {v.duplicate_of && <span className="ml-2 rounded bg-warningsoft px-1 text-[10px] text-warning">duplicate of {v.duplicate_of}</span>}
                   </div>
                 ))}
               </div>
@@ -235,11 +235,11 @@ export default function HyperlocalCampaignsPage() {
         ))}
       </div>
       {variants && (
-        <Card className="mt-4 border-emerald-200 bg-emerald-50/40">
-          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Duplication guard</p>
-          <p className="mt-1 text-sm text-slate-700">{variants.duplication_guard.note}</p>
+        <Card className="mt-4 border-success/20 bg-successsoft/40">
+          <p className="text-xs font-semibold uppercase tracking-wide text-success">Duplication guard</p>
+          <p className="mt-1 text-sm text-muted">{variants.duplication_guard.note}</p>
           {variants.variants.map((v, i) => (
-            <p key={i} className="mt-2 rounded bg-white p-2 text-xs text-slate-600">
+            <p key={i} className="mt-2 rounded bg-surface p-2 text-xs text-muted">
               {v.caption.slice(0, 140)}…
             </p>
           ))}

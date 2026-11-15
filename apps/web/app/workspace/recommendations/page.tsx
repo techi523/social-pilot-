@@ -32,19 +32,19 @@ export default function LocationRecommendationsPage() {
       {recs && (
         <>
           {recs.items.length === 0 ? (
-            <Card className="border-amber-200 bg-amber-50">
-              <p className="text-sm text-amber-900">{recs.note}</p>
+            <Card className="border-warning/20 bg-warningsoft">
+              <p className="text-sm text-warning">{recs.note}</p>
             </Card>
           ) : (
             <div className="space-y-3">
-              <p className="text-xs text-slate-500">{recs.note}</p>
+              <p className="text-xs text-muted">{recs.note}</p>
               {recs.items.map((r, i) => (
                 <Card key={i}>
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="font-semibold text-slate-900">{r.location ?? "Overall lead process"}</p>
-                      <p className="mt-1 text-sm text-slate-700">{r.recommendation}</p>
-                      <p className="mt-2 rounded bg-slate-50 p-2 text-xs text-slate-500">Evidence: {r.evidence}</p>
+                      <p className="font-semibold text-fg">{r.location ?? "Overall lead process"}</p>
+                      <p className="mt-1 text-sm text-muted">{r.recommendation}</p>
+                      <p className="mt-2 rounded bg-bg p-2 text-xs text-muted">Evidence: {r.evidence}</p>
                     </div>
                     <SourceBadge source={r.source} />
                   </div>

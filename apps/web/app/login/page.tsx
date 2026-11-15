@@ -1,7 +1,9 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { ApiError, login } from "../../lib/api";
+import { Button, Field, Input } from "../../lib/ui";
+import { Icon } from "../../lib/icons";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -23,55 +25,46 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto max-w-sm px-6 py-24">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">Log in</h1>
-      <p className="mt-1 text-sm text-slate-500">SocialPilot AI</p>
-      <form onSubmit={submit} className="mt-6 space-y-4">
-        <div>
-          <label className="text-sm font-medium text-slate-700">Email</label>
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-        <div>
-          <label className="text-sm font-medium text-slate-700">Password</label>
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-        <div
-          className="my-3 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
-          style={{ display: error ? "block" : "none" }}
-        >
-          {error}
-        </div>
-        <button
-          type="submit"
-          disabled={busy}
-          className="w-full rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-        >
-          {busy ? "Logging inâ€¦" : "Log in"}
-        </button>
-      </form>
-      <p className="mt-4 text-sm text-slate-600">
-        <a href="/forgot-password" className="font-medium text-slate-900 underline">
-          Forgot password?
+    <main className="flex min-h-screen items-center justify-center bg-bg px-6 py-16">
+      <div className="w-full max-w-sm">
+        <a href="/" className="mb-8 flex items-center justify-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-base font-bold text-white">
+            SP
+          </span>
+          <span className="text-lg font-semibold tracking-tight text-fg">SocialPilot AI</span>
         </a>
-      </p>
-      <p className="mt-2 text-sm text-slate-600">
-        No account?{" "}
-        <a href="/register" className="font-medium text-slate-900 underline">
-          Register
-        </a>
-      </p>
+        <div className="rounded-xl border border-line bg-surface p-6 shadow-card">
+          <h1 className="text-lg font-semibold text-fg">Welcome back</h1>
+          <p className="mt-0.5 text-sm text-muted">Log in to manage your Facebook Pages.</p>
+          <form onSubmit={submit} className="mt-5 space-y-4">
+            <Field label="Email">
+              <Input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </Field>
+            <Field label="Password">
+              <Input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </Field>
+            {error && (
+              <div role="alert" className="flex items-start gap-2 rounded-lg border border-danger/30 bg-dangersoft px-3.5 py-2.5 text-sm text-danger">
+                <Icon.Alert className="mt-0.5 h-4 w-4 shrink-0" />
+                {error}
+              </div>
+            )}
+            <Button type="submit" size="lg" disabled={busy} className="w-full">
+              {busy ? "Logging in…" : "Log in"}
+            </Button>
+          </form>
+          <p className="mt-4 text-center text-sm text-muted">
+            No account?{" "}
+            <a href="/register" className="font-medium text-primary hover:underline">
+              Register
+            </a>
+            {" · "}
+            <a href="/forgot-password" className="font-medium text-primary hover:underline">
+              Forgot password?
+            </a>
+          </p>
+        </div>
+      </div>
     </main>
   );
 }

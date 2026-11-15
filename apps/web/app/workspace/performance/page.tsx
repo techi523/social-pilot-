@@ -48,7 +48,7 @@ export default function GeographicPerformancePage() {
         <>
           <div className="mb-4 grid grid-cols-5 gap-3">
             {report.summary.length === 0 && (
-              <div className="col-span-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <div className="col-span-5 rounded-xl border border-warning/20 bg-warningsoft px-4 py-3 text-sm text-warning">
                 No permitted geographic data yet. When Meta insights are authorized and synced, verified rows
                 appear here — clearly labelled. Nothing is estimated or invented in the meantime.
               </div>
@@ -64,13 +64,13 @@ export default function GeographicPerformancePage() {
             ))}
           </div>
           <Card className="mb-4">
-            <p className="text-xs text-slate-500">{report.note}</p>
+            <p className="text-xs text-muted">{report.note}</p>
           </Card>
           {report.items.length > 0 && (
             <Card>
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="text-slate-500">
+                  <tr className="text-muted">
                     <th className="py-2">Location</th>
                     <th>Date</th>
                     <th>Source</th>
@@ -84,8 +84,8 @@ export default function GeographicPerformancePage() {
                 </thead>
                 <tbody>
                   {report.items.map((r) => (
-                    <tr key={r.id} className="border-t border-slate-100">
-                      <td className="py-2 font-medium text-slate-800">{r.location}</td>
+                    <tr key={r.id} className="border-t border-line">
+                      <td className="py-2 font-medium text-fg">{r.location}</td>
                       <td>{r.date}</td>
                       <td><SourceBadge source={r.source} /></td>
                       <td>{r.reach ?? "—"}</td>
@@ -100,7 +100,7 @@ export default function GeographicPerformancePage() {
               </table>
             </Card>
           )}
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-faint">
             Organic reach never geographically excludes anyone: these rows show what data Meta actually
             provides, labelled by source. Individual-level location is never inferred from engagement.
           </p>
