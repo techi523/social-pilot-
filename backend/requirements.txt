@@ -16,6 +16,12 @@ tenacity==9.0.0
 email-validator==2.2.0
 python-multipart==0.0.20
 
+# Optional integrations
+# boto3: required only when MEDIA_STORAGE_DRIVER=s3 (S3-compatible object storage)
+boto3==1.35.36
+# sentry-sdk: enabled by setting SENTRY_DSN; no-op otherwise
+sentry-sdk==2.19.2
+
 # --- dev / test ---
 pytest==8.3.4
 pytest-asyncio==0.25.2

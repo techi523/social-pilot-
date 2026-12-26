@@ -84,11 +84,11 @@ async def generate_and_store(
     n: int = 1,
 ) -> list[dict]:
     """Generate via configured provider; persist assets; no provider simulation."""
-    if not (settings.IMAGE_PROVIDER and settings.IMAGE_API_KEY):
+    if not (settings.IMAGE_PROVIDER and settings.IMAGE_API_KEY and settings.IMAGE_MODEL):
         raise ImageNotConfigured(
             "No image provider configured. Set IMAGE_PROVIDER, IMAGE_API_KEY and IMAGE_MODEL in the "
-            "environment (e.g. openai gpt-image-1). Graphics generation stays explicitly unavailable "
-            "rather than simulated."
+            "environment (e.g. IMAGE_MODEL=gpt-image-1.5 with IMAGE_PROVIDER=openai). Graphics "
+            "generation stays explicitly unavailable rather than simulated."
         )
     if size not in IMAGE_SIZES:
         raise ImageGenerationError(f"unsupported size {size!r}; choose one of {sorted(IMAGE_SIZES)}")
@@ -96,7 +96,7 @@ async def generate_and_store(
     provider = settings.IMAGE_PROVIDER.lower()
     if provider in ("openai", "groq", "custom"):
         payload = {
-            "model": settings.IMAGE_MODEL or "gpt-image-1",
+            "model": settings.IMAGE_MODEL,
             "prompt": prompt,
             "size": size,
             "n": n,

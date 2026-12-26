@@ -52,6 +52,19 @@ def error_payload(code: str, detail: str, request_id: str | None = None) -> dict
 
 
 def create_app() -> FastAPI:
+    if settings.SENTRY_DSN:
+        try:
+            import sentry_sdk
+
+            sentry_sdk.init(
+                dsn=settings.SENTRY_DSN,
+                environment=settings.APP_ENV,
+                send_default_pii=False,
+            )
+            logger.info("sentry error reporting initialised")
+        except Exception:  # pragma: no cover - observability must never block startup
+            logger.warning("failed to initialise sentry_sdk; continuing without it")
+
     app = FastAPI(
         title=settings.APP_NAME,
         description=(

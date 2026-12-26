@@ -17,7 +17,10 @@ from app.core.logging import get_logger
 
 log = get_logger(__name__)
 
-GRAPH_BASE = "https://graph.facebook.com/v21.0"
+def _graph_base() -> str:
+    """Graph API base URL using the configured version (default v23.0;
+    override META_GRAPH_API_VERSION to pin another release)."""
+    return f"https://graph.facebook.com/{settings.META_GRAPH_API_VERSION}"
 
 
 class MetaAdsError(Exception):
@@ -52,7 +55,7 @@ class MetaAdsClient:
                 for k, v in payload.items()
             }
         async with httpx.AsyncClient(timeout=self._timeout) as client:
-            url = f"{GRAPH_BASE}{path}"
+            url = f"{_graph_base()}{path}"
             if method == "GET":
                 resp = await client.get(url, params=params)
             elif method == "POST":
